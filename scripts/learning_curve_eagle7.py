@@ -61,7 +61,7 @@ def prepare(experiments):
                                cwd=REPO, env=env, check=True, stdout=subprocess.PIPE, universal_newlines=True).stdout.split()
         print(f"{name}: datasets", flush=True)
         if not all(os.path.exists(p) for p in files):
-            run_logged([sys.executable, "pipeline.py", "--build"], env, os.path.join(run, "build.txt"))
+            run_logged([sys.executable, "-m", "ffno.pipeline", "--build"], env, os.path.join(run, "build.txt"))
         prepared = {"datasets": {os.path.relpath(p, run): os.path.getsize(p) for p in files},
                     "commit": subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, stdout=subprocess.PIPE,
                                              universal_newlines=True).stdout.strip()}
@@ -84,7 +84,7 @@ def prepare(experiments):
                 continue
             build = os.path.join(stage, "solving_sets_build")
             os.makedirs(os.path.join(build, MODEL_SUBDIR), exist_ok=True)   # pipeline.py writes there, does not create it
-            run_logged([sys.executable, "pipeline.py", "--buildforpredict", "--predname", pname], env_for(e, build),
+            run_logged([sys.executable, "-m", "ffno.pipeline", "--buildforpredict", "--predname", pname], env_for(e, build),
                        os.path.join(stage, "solving_sets_build.txt"))
             os.replace(os.path.join(build, MODEL_SUBDIR, f"3D_sim_predict_{pname}.hdf5"), target)
         print(f"  {run}: {', '.join(f'{k} ({v / 2**30:.1f} GiB)' for k, v in prepared['datasets'].items())}", flush=True)
@@ -188,7 +188,7 @@ def predict(experiments, batched_slabs=None):
                        os.path.join(model, f"output_3D_sim_s5_{pred}_FFNO3D_{e['atoms']}.hdf5"),
                        "--vertical-norm-slabs", str(batched_slabs)]
             else:
-                cmd = [torchrun, "--standalone", f"--nproc_per_node={gpus}", "pipeline.py", "--fsdppredict", "--predname", pred]
+                cmd = [torchrun, "--standalone", f"--nproc_per_node={gpus}", "-m", "ffno.pipeline", "--fsdppredict", "--predname", pred]
             run_logged(cmd, env_for(e, run), os.path.join(run, "predict_eagle7.log"))
 
 

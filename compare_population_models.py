@@ -6,7 +6,7 @@ import os
 import h5py
 import numpy as np
 
-from config import ACTIVE_ATOMS, MODEL, MULTI3D_PRED_DATA
+from ffno.config import ACTIVE_ATOMS, MODEL, MULTI3D_PRED_DATA
 from errorplots import (
     active_atom_names_tag,
     build_truth_paths,

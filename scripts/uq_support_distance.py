@@ -27,7 +27,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # this repo
 REPO = os.environ.get("FFNOML_DIR", os.path.join(os.path.dirname(HERE), "FFNOML"))   # the FFNOML code
 sys.path.insert(0, REPO)
 
-from config import SIMULATIONS, TRAIN_SPLIT  # noqa: E402
+from ffno.config import SIMULATIONS, TRAIN_SPLIT  # noqa: E402
 from uq_error_atlas import REGIMES as ATLAS_REGIMES, spearman  # noqa: E402
 
 FEATURES = ("logT", "vx", "vy", "vz", "logne", "logrho")
@@ -50,8 +50,8 @@ def parse_args():
 
 def load_cube(atmos, mesh):
     """[nx, ny, nz, 6] log features, z in Mm and horizontal spacing dx in Mm for one atmosphere."""
-    from pipeline import load_pred_data
-    from FFNONet import _prepare_input_features
+    from ffno.pipeline import load_pred_data
+    from ffno.ffnonet import _prepare_input_features
     rho, z, temp, vx, vy, vz, ne, dx, _ = load_pred_data(mesh_file=mesh, atmos_file=atmos)
     cube = _prepare_input_features(temp, vx, vy, vz, ne, rho).astype(np.float32)
     return cube, np.asarray(z) * 1e-6, float(np.ravel(dx)[0]) * 1e-6

@@ -29,7 +29,7 @@ for br in A_base B_nw1050 C_random; do
   ep=$E; [ $br = A_base ] && ep=$(( (12 * E + 5) / 10 ))
   if [[ $PHASES == *train* ]] && [ ! -f $run/train.done ]; then
     echo "$(date +%T) train $br $ep epochs on $(hostname -s) x$NPROC"
-    FFNOML_NUM_EPOCHS=$ep FFNOML_RUN_DIR=$PWD/$run $TR --standalone --nproc_per_node=$NPROC pipeline.py --train --resume --bestpath \
+    FFNOML_NUM_EPOCHS=$ep FFNOML_RUN_DIR=$PWD/$run $TR --standalone --nproc_per_node=$NPROC -m ffno.pipeline --train --resume --bestpath \
       > $run/train.log 2>&1 && touch $run/train.done || { echo "FAILED train $br"; exit 1; }
   fi
   [[ $PHASES == *eval* ]] || continue

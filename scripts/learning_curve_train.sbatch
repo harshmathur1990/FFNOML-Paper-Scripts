@@ -78,7 +78,7 @@ run_torch() {   # label, pipeline.py arguments: one torchrun over every node, it
       --rdzv_id="${SLURM_JOB_ID}_${label}" \
       --rdzv_backend=c10d \
       --rdzv_endpoint="${MASTER_ADDR}:${port}" \
-      pipeline.py "$@" \
+      -m ffno.pipeline "$@" \
     < /dev/null 2>&1 | tee -a "${FFNOML_RUN_DIR}/output-${SLURM_JOB_ID}.txt"
   port=$((port + 1))
 }

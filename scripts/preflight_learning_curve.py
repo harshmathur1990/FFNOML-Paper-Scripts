@@ -112,9 +112,9 @@ def preflight(name, e):
     sys.path.insert(0, REPO)
     for module in [m for m in sys.modules if m == "config"]:
         del sys.modules[module]
-    import config
-    from model_builder import ModelBuilder
-    from train_utils import compute_loss, flatten_columns_logb
+    from ffno import config
+    from ffno.model_builder import ModelBuilder
+    from ffno.train_utils import compute_loss, flatten_columns_logb
     builder = ModelBuilder(config.MODEL, model_config=config.MODEL_CONFIG, chi=config.chi, lines=config.lines,
                            wave=config.wave, levels=config.levels, atom_names=config.atom_names, device="cpu",
                            lam_total=config.LAM_TOTAL, **stats)

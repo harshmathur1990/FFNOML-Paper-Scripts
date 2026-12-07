@@ -1,7 +1,7 @@
 import os, sys, torch
 sys.path.insert(0, "/mn/stornext/d9/data/harshm/FFNOML")
-from config import MODEL_CONFIG
-from models.ffno_model import FFNO3D
+from ffno.config import MODEL_CONFIG
+from ffno.models.ffno_model import FFNO3D
 m = FFNO3D(**dict(MODEL_CONFIG)).cuda()
 keep = set(os.environ.get("KEEP", "proj1,proj2").split(","))
 for n, p in m.named_parameters():

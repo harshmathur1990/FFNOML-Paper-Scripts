@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # this repo
 REPO = os.environ.get("FFNOML_DIR", os.path.join(os.path.dirname(HERE), "FFNOML"))   # the FFNOML code
 sys.path.insert(0, REPO)
 
-from config import TRAIN_SPLIT, VAL_SPLIT  # noqa: E402
+from ffno.config import TRAIN_SPLIT, VAL_SPLIT  # noqa: E402
 from uq_error_atlas import REGIMES  # noqa: E402
 
 

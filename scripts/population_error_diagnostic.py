@@ -36,9 +36,9 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # this repo
 REPO = os.environ.get("FFNOML_DIR", os.path.join(os.path.dirname(HERE), "FFNOML"))   # the FFNOML code
 sys.path.insert(0, REPO)
 
-from ffno_batched_backend import BatchedFFNOBackend, linear_populations  # noqa: E402
-from ffno_model_factory import create_ffno3d  # noqa: E402
-import packed_data  # noqa: E402
+from ffno.service.batched_backend import BatchedFFNOBackend, linear_populations  # noqa: E402
+from ffno.model_factory import create_ffno3d  # noqa: E402
+from ffno import packed_data  # noqa: E402
 
 # a packed_data.py file holding the snapshots, read instead of bifrost_data/ (as by pipeline.py --buildforpredict)
 PACKED_DATA = os.environ.get("FFNOML_PACKED_DATA") or None
@@ -104,7 +104,7 @@ def solving_set(run_dir, model_dir, name):
         os.symlink(existing, path)
     if not os.path.exists(path):
         env = dict(os.environ, FFNOML_RUN_DIR=os.path.abspath(run_dir))
-        subprocess.run([sys.executable, "pipeline.py", "--buildforpredict", "--predname", name], cwd=REPO, env=env, check=True)
+        subprocess.run([sys.executable, "-m", "ffno.pipeline", "--buildforpredict", "--predname", name], cwd=REPO, env=env, check=True)
     return path
 
 
@@ -233,7 +233,7 @@ def print_summary(results, atoms):
 
 def main():
     args = parse_args()
-    import config
+    from ffno import config
     data_dir = args.data_dir or config.DATA_DIR
     atoms = args.atoms.split(",")
     label = args.label or os.path.basename(os.path.normpath(args.model_dir))
