@@ -1,0 +1,26 @@
+# Results stay out of git: data, logs, core dumps, rendered figures; the scripts that make them are tracked
+.DS_Store
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+core
+*.h5
+*.hdf5
+*.npy
+*.pt
+slurm-*.out
+slurm-*.err
+uq/*
+!uq/*.sh
+!uq/analysis/
+!uq/retrain/
+/figures/**/*.png
+/figures/**/*.pdf
+/figures/*.pdf
+/diagnostics/core-*.txt
+/diagnostics/slurm-*/
+/response_run/diagnostics/
+/response_run/inputs/
+/response_run/**/*.out
+!uq/*.sbatch
+!/figures/falc/native_grid/falc_mesh_vs_native.png
