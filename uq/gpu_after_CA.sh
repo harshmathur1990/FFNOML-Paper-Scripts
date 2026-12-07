@@ -24,6 +24,6 @@ pred ch012012_hion_910 ch012012_hion/910 uq/tilecheck/ch012012_hion_910_H_tile19
 echo "$(date +%T) benchmark training epoch"
 FFNOML_ACTIVE_ATOMS=H CUDA_VISIBLE_DEVICES= $PY scripts/uq_retrain_setup.py --branch bench --notes "1-epoch benchmark" > /dev/null
 FFNOML_ACTIVE_ATOMS=H FFNOML_NUM_EPOCHS=1 FFNOML_RUN_DIR=$PWD/uq/retrain/H_bench \
-  $TR --standalone --nproc_per_node=5 pipeline.py --train --resume --bestpath > uq/retrain/H_bench/train.log 2>&1 \
+  $TR --standalone --nproc_per_node=5 -m ffno.pipeline --train --resume --bestpath > uq/retrain/H_bench/train.log 2>&1 \
   || echo "FAILED benchmark"
 echo "$(date +%T) gpu_after_CA done"

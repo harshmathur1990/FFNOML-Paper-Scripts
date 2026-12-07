@@ -1,6 +1,6 @@
 """Set up one branch of the controlled fine-tuning experiment (next-steps-uq step 4).
 
-A branch is a run directory for `FFNOML_RUN_DIR=<dir> torchrun pipeline.py --train --resume --bestpath`:
+A branch is a run directory for `FFNOML_RUN_DIR=<dir> torchrun -m ffno.pipeline --train --resume --bestpath`:
 
     <dir>/IO/<TRAIN_FILE name>   HDF5 of external links: the production training groups plus one
                                  group per --add snapshot, with the production normalization copied
@@ -28,7 +28,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # this repo
 REPO = os.environ.get("FFNOML_DIR", os.path.join(os.path.dirname(HERE), "FFNOML"))   # the FFNOML code
 sys.path.insert(0, REPO)
 
-import config  # noqa: E402
+from ffno import config  # noqa: E402
 
 
 def parse_args():
@@ -52,8 +52,8 @@ def build_extra(sim, snap, out):
     """Patch file for one snapshot with the production normalization."""
     if os.path.exists(out):
         return
-    from pipeline import load_multi3d_blocks
-    from FFNONet import build_dataset_ffno
+    from ffno.pipeline import load_multi3d_blocks
+    from ffno.ffnonet import build_dataset_ffno
     blocks = load_multi3d_blocks(config.build_multi3d_entries({sim: [snap]}))
     tmp = out + ".tmp"
     if os.path.exists(tmp):

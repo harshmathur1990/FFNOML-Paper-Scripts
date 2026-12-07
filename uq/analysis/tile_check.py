@@ -3,7 +3,7 @@ sys.path.insert(0, "/mn/stornext/d9/data/harshm/FFNOML")
 sys.path.insert(0, "/mn/stornext/d9/data/harshm/FFNOML/scripts")
 from uq_error_atlas import load_truth
 import os
-from config import MODEL_DIR
+from ffno.config import MODEL_DIR
 lt, z, _ = load_truth("/mn/stornext/d9/data/harshm/data/bifrost_data/en024048_hion/385/H")
 with h5py.File("uq/test_full_det.h5") as f: full = f["det_log"][...]
 with h5py.File("uq/test_tile192_en024048_hion_385_H.h5") as f: t192 = f["det_log"][...]

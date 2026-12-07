@@ -48,16 +48,16 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # this repo
 REPO = os.environ.get("FFNOML_DIR", os.path.join(os.path.dirname(HERE), "FFNOML"))   # the FFNOML code
 sys.path.insert(0, REPO)
 
-from config import MODEL_CONFIG, MODEL_DIR  # noqa: E402
-from distributed_inference import enable_distributed_inference, partition_range  # noqa: E402
-from FFNONet import (  # noqa: E402
+from ffno.config import MODEL_CONFIG, MODEL_DIR  # noqa: E402
+from ffno.distributed_inference import enable_distributed_inference, partition_range  # noqa: E402
+from ffno.ffnonet import (  # noqa: E402
     _distributed_full_forward,
     _hann_2d,
     _load_inference_metadata_from_checkpoint,
     _tile_positions,
 )
-from models.ffno_model import FFNO3D, FFNOBlock3dBalanced  # noqa: E402
-from train_utils import load_checkpoint  # noqa: E402
+from ffno.models.ffno_model import FFNO3D, FFNOBlock3dBalanced  # noqa: E402
+from ffno.train_utils import load_checkpoint  # noqa: E402
 
 
 def parse_args():
@@ -109,8 +109,8 @@ def load_inputs(args, h_slab=slice(None)):
 
 def _load_inputs(args, h_slab):
     if args.atmos:
-        from pipeline import load_pred_data
-        from FFNONet import _make_inputs_ch_first, _normalize_z_scale, _expand_z_to_match_rho
+        from ffno.pipeline import load_pred_data
+        from ffno.ffnonet import _make_inputs_ch_first, _normalize_z_scale, _expand_z_to_match_rho
         rho, z_scale, temp, vx, vy, vz, ne, dx, dy = load_pred_data(mesh_file=args.mesh, atmos_file=args.atmos)
         X = _make_inputs_ch_first(rho, temp, vx, vy, vz, ne)[None]
         z = _normalize_z_scale(_expand_z_to_match_rho(z_scale, rho))
@@ -125,7 +125,7 @@ def _load_inputs(args, h_slab):
 
 def input_nx(args):
     if args.atmos:
-        from pipeline import read_mesh
+        from ffno.pipeline import read_mesh
         return read_mesh(args.mesh)[0]
     with h5py.File(args.input or os.path.join(MODEL_DIR, f"3D_sim_predict_{args.name}.hdf5"), "r") as f:
         return f["inputs"].shape[3]

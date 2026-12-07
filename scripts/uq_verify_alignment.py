@@ -45,8 +45,8 @@ def parse_args():
 def main():
     args = parse_args()
     from helita.sim.multi3d import Multi3dOut
-    from pipeline import load_pred_data
-    from FFNONet import _prepare_input_features
+    from ffno.pipeline import load_pred_data
+    from ffno.ffnonet import _prepare_input_features
 
     m3d = Multi3dOut(directory=args.truth)
     m3d.readall()

@@ -1,7 +1,7 @@
 """create_ffno3d for one atom's level-fraction checkpoint in a service that holds several (FALC H + Ca II run): the species
 tables of `atom` from config.ATOM_CONFIG in place of those of FFNOML_ACTIVE_ATOMS. On PYTHONPATH via run_ca.sh."""
-import config
-from ffno_model_factory import create_ffno3d as _create
+from ffno import config
+from ffno.model_factory import create_ffno3d as _create
 
 
 def create_ffno3d(Cin, Cout, device="cpu", atom="H", **overrides):

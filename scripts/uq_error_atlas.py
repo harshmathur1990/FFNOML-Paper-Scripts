@@ -31,7 +31,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # this repo
 REPO = os.environ.get("FFNOML_DIR", os.path.join(os.path.dirname(HERE), "FFNOML"))   # the FFNOML code
 sys.path.insert(0, REPO)
 
-from config import MODEL, MODEL_DIR  # noqa: E402
+from ffno.config import MODEL, MODEL_DIR  # noqa: E402
 
 FEATURES = ("logT", "vx", "vy", "vz", "logne", "logrho")
 THRESHOLDS = (0.05, 0.1, 0.2, 0.3)
@@ -97,8 +97,8 @@ def load_features(args, shape, zsel=slice(None)):
             X = f["inputs"][0]  # [Cin, D, nx, ny]
         feats = {name: np.ascontiguousarray(np.transpose(X[i], (1, 2, 0))) for i, name in enumerate(FEATURES)}
     elif args.atmos:
-        from pipeline import load_pred_data
-        from FFNONet import _prepare_input_features
+        from ffno.pipeline import load_pred_data
+        from ffno.ffnonet import _prepare_input_features
         rho, _, temp, vx, vy, vz, ne, _, _ = load_pred_data(mesh_file=args.mesh, atmos_file=args.atmos)
         X = _prepare_input_features(temp, vx, vy, vz, ne, rho).astype(np.float32)  # [nx, ny, nz, Cin]
         feats = {name: np.ascontiguousarray(X[..., i]) for i, name in enumerate(FEATURES)}
@@ -115,7 +115,7 @@ def dx_mm(args):
     """Horizontal grid spacing in Mm from the mesh, or None."""
     if not args.mesh:
         return None
-    from pipeline import compute_dx_dy
+    from ffno.pipeline import compute_dx_dy
     dx, _ = compute_dx_dy(args.mesh)
     return float(np.abs(np.ravel(dx)[0])) * 1e-6
 

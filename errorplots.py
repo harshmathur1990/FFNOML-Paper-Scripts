@@ -9,8 +9,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from helita.sim.multi3d import Multi3dAtmos, Multi3dOut
 
-from config import ACTIVE_ATOMS, MODEL, MODEL_DIR, MULTI3D_PRED_DATA, PRED_DIR
-from pipeline import compute_dx_dy
+from ffno.config import ACTIVE_ATOMS, MODEL, MODEL_DIR, MULTI3D_PRED_DATA, PRED_DIR
+from ffno.pipeline import compute_dx_dy
 from matplotlib.ticker import (
     AutoMinorLocator,
     FixedLocator,

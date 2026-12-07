@@ -3,8 +3,8 @@ from functools import partial
 sys.path.insert(0, "/mn/stornext/d9/data/harshm/FFNOML")
 from torch.distributed.fsdp import FullyShardedDataParallel as FSDP
 from torch.distributed.fsdp.wrap import transformer_auto_wrap_policy
-from config import MODEL_CONFIG
-from models.ffno_model import FFNO3D, FFNOBlock3dBalanced
+from ffno.config import MODEL_CONFIG
+from ffno.models.ffno_model import FFNO3D, FFNOBlock3dBalanced
 dist.init_process_group("nccl"); torch.cuda.set_device(int(os.environ["LOCAL_RANK"]))
 m = FFNO3D(**dict(MODEL_CONFIG))
 for n, p in m.named_parameters():

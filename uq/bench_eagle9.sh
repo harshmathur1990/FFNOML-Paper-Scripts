@@ -7,5 +7,5 @@ export FFNOML_ACTIVE_ATOMS=H FFNOML_NUM_EPOCHS=1 FFNOML_RUN_DIR=$PWD/uq/retrain/
 cp uq/retrain/H_A_base/training_FFNO3D_zscale_expand_lognlte/3D_sim_train_H.pt uq/retrain/H_bench/training_FFNO3D_zscale_expand_lognlte/
 rm -f uq/retrain/H_bench/training_FFNO3D_zscale_expand_lognlte/*last*
 date +%T
-~/amdenv/bin/torchrun --standalone --nproc_per_node=2 pipeline.py --train --resume --bestpath
+~/amdenv/bin/torchrun --standalone --nproc_per_node=2 -m ffno.pipeline --train --resume --bestpath
 date +%T

@@ -1,8 +1,8 @@
 # Do identical input columns give identical FFNO outputs, and where do they differ? One real column repeated over the grid.
 import torch, h5py, numpy as np, sys
 sys.path.insert(0, ".")
-from models.ffno_model import FFNO3D
-from config import MODEL_CONFIG
+from ffno.models.ffno_model import FFNO3D
+from ffno.config import MODEL_CONFIG
 torch.set_num_threads(16)
 ck = torch.load("training_FFNO3D_zscale_expand_lognlte/3D_sim_train_H.pt", map_location="cpu", weights_only=False)
 ns = ck["normalization_stats"]; cfg = dict(MODEL_CONFIG); cfg["checkpoint_blocks"] = False
