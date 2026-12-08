@@ -35,7 +35,7 @@ ext = [0, X.shape[0] * DX, 0, X.shape[1] * DX]
 for i, (key, x, m) in enumerate(rows):
     name = "core" if key == "core" else "wing"
     for j, (img, title) in enumerate(((x, "FFNO"), (m, "Multi3D"))):
-        im = ax[i, j].imshow(img.T, origin="lower", cmap="magma", vmin=0.0, vmax=18.0, extent=ext, interpolation="none")
+        im = ax[i, j].imshow(img.T, origin="lower", cmap="gray", vmin=0.0, vmax=18.0, extent=ext, interpolation="none")
         ax[i, j].set_title(f"{chr(97 + 2 * i + j)}) {title}, {name}")
 fig.colorbar(im, ax=ax, shrink=0.9, label="Intensity")
 for a in ax.flat: a.set_xlabel("$x$ [Mm]"); a.set_ylabel("$y$ [Mm]")
