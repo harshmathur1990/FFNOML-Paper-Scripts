@@ -7,14 +7,14 @@ matplotlib.use("Agg"); import matplotlib.pyplot as plt
 R = "/mn/stornext/d9/data/harshm/"
 OUT = R + "FNOML-Paper/images/falc_halpha_ca8542_zaug.pdf"
 c = 2.99792458e5
-with h5py.File(R + "FFNOML/response_run/falc/falc_rh_air.h5") as f:
+with h5py.File(R + "data/ffnoml/models/paper/falc/falc_rh_air.h5") as f:
     lr = f["wavelength_air_nm"][:]; Ir = f["intensity"][:] * 1e8
 q = np.argsort(lr); lr, Ir = lr[q], Ir[q]
 lines = [("H$\\alpha$", "falc_necmp_falcz", 656.0, 656.6, 50.0), ("Ca II 8542 Å", "falc_ca_falcz", 854.0, 854.4, 25.0)]
 matplotlib.rc("font", size=8)
 fig, axs = plt.subplots(1, 2, figsize=(7.0, 2.5), constrained_layout=True)
 for ax, (name, run, lo, hi, vmax) in zip(axs, lines):
-    with h5py.File(R + f"ffnoml_runs/falc_zaug_native/falc/{run}_synthesis.h5") as f:
+    with h5py.File(R + f"data/ffnoml/models/zaug/falc/falc/{run}_synthesis.h5") as f:
         lf = f["wavelength_m"][:] * 1e9; If = f["intensity"][2, 2, :, 0, 0] * 1e8
     w = (lr > lo) & (lr < hi); l0 = lr[w][np.argmin(Ir[w])]
     vr, vf = c * (lr / l0 - 1), c * (lf / l0 - 1)
