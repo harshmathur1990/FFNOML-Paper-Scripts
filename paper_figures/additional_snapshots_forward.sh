@@ -11,7 +11,7 @@ mkdir -p $R/IO
 export JULIA_DEPOT_PATH=$B/.julia_tmp JULIA_NUM_THREADS=${JULIA_NUM_THREADS:-64} FFNOML_ACTIVE_ATOMS=H FFNOML_RUN_DIR=$R
 julia=${FFNO_JULIA:-/tmp/julia-1.12.3/bin/julia}
 cd $R
-for job in bifrost:nw072100_695m3d bifrost:sw072050_70m3d ml:nw072100_695m3d ml:sw072050_70m3dsub3; do
+for job in bifrost:nw072100_695m3d bifrost:sw072050_70m3d ml:nw072100_695m3d ml:sw072050_70m3d; do
     mode=${job%%:*}; n=${job##*:}
     ( for try in 1 2 3 4 5; do
         FFNOML_FORWARD_MODE=$mode $julia --startup-file=no $B/FFNOML/Forward.jl --predname $n && break

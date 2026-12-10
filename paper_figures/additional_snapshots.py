@@ -27,10 +27,10 @@ CA_CORE_AIR = 854.209
 SNAPSHOTS = [
     # FFNO forward run; Forward.jl ML and reference names, and the reference column stride onto the ML columns; RH file
     # and its column stride onto the FFNOInversion columns
-    dict(label="nw072100 695", run="runtime/forward_nw072100_695_cpu_20261205", ml="nw072100_695m3d",
-         ref="nw072100_695m3d", ref_stride=1, rh=VIGGO + "nw072100_alt/thick/ca/output_ray_695.hdf5", rh_stride=1),
-    dict(label="sw072050 70", run="runtime/forward_sw072050_70_stride3_20261204", ml="sw072050_70m3dsub3",
-         ref="sw072050_70m3d", ref_stride=3, rh=VIGGO + "sw072050/thick/ca/output_ray_070.hdf5", rh_stride=3),
+    dict(label="nw072100 695", run="runtime/forward_nw072100_695m3d_cpu_20261208", ml="nw072100_695m3d",
+         ref="nw072100_695m3d", ref_stride=1, rh=VIGGO + "nw072100_alt/thick/ca/output_ray_695.hdf5", rh_stride=2),
+    dict(label="sw072050 70", run="runtime/forward_sw072050_70m3d_cpu_20261208", ml="sw072050_70m3d",
+         ref="sw072050_70m3d", ref_stride=1, rh=VIGGO + "sw072050/thick/ca/output_ray_070.hdf5", rh_stride=2),
 ]
 
 
@@ -87,16 +87,15 @@ for s in SNAPSHOTS:
     cp, cr, cw, cv = calcium(s)
     key = s["label"].replace(" ", "_")
     results[s["label"]] = {
-        "population_delta": pops[key]["all_heights"],
+        "population_delta": pops[key]["delta"],
         "halpha": {"nmae_pct": nmae(hp, hr, hw), "mean_diff_pct": float(100 * (hp.mean() - hr.mean()) / hw),
                    "r": pixel_r(hp, hr), "pixels": list(hp.shape)},
         "ca8542": {"nmae_pct": nmae(cp, cr, cw), "mean_diff_pct": float(100 * (cp.mean() - cr.mean()) / cw),
                    "r": pixel_r(cp, cr), "pixels": list(cp.shape), "wing_v_kms": float(cv)},
     }
     print(s["label"], json.dumps(results[s["label"]]), flush=True)
-    # Forward.jl maps are on the reference columns (every 2nd native column for nw072100, every 6th for sw072050);
-    # the FFNOInversion Ca II maps on the FFNO run's columns (every native column, every 3rd)
-    maps.append(((hp / hw, hr / hw, grid_mm(s["run"], 2, hp.shape)[1]), (cp / cw, cr / cw, grid_mm(s["run"], 1, cp.shape)[1])))
+    # all maps are on the columns of the Multi3D runs, every second native column
+    maps.append(((hp / hw, hr / hw, grid_mm(s["run"], 1, hp.shape)[1]), (cp / cw, cr / cw, grid_mm(s["run"], 1, cp.shape)[1])))
 
 out = Path(mpp.RUN_DIR) / "figs"
 (out / "additional_snapshots.json").write_text(json.dumps(results, indent=1))
