@@ -21,6 +21,7 @@ scripts name absolute paths on the institute's disks (data under `/mn/stornext/d
 | Path | What |
 | --- | --- |
 | `make_paper_plots.py`, `errorplots.py`, `compare_population_models.py`, `Compare.ipynb`, `Plotting.ipynb` | Population scores and paper figures |
+| `paper_figures/` | The FNOML-Paper figures from the zaug models, with the scripts that run them |
 | `generate_ffno_schematic_matplotlib.py`, `scripts/generate_patch_training_animation.py`, `docs/media`, `scripts/docs` | Architecture schematic and the patch-training animation |
 | `scripts/learning_curve*`, `scripts/preflight_learning_curve.py`, `scripts/submit_learning_curve.py`, `scripts/population_error_diagnostic.py` | Learning-curve experiments and checkpoint scoring |
 | `uq/`, `scripts/uq_*` | Uncertainty study (error atlas, MC dropout, fine-tuning branches, spectral errors) |

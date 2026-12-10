@@ -812,7 +812,7 @@ def get_data_for_line_core_intensity_plots():
 
     fnoml_dir = Path(PRED_DIR) / "FFNOML"
     ml_intensity_dir = fnoml_dir / MODEL_DIR
-    bifrost_intensity_dir = fnoml_dir / "IO"
+    bifrost_intensity_dir = Path(PRED_DIR) / "ffnoml" / "reference" / "multi3d_synthesis"
     datasets_by_name = {dataset["NAME"]: dataset for dataset in MULTI3D_PRED_DATA}
     plot_data = []
     validate_paper_plot_atom()
@@ -1184,7 +1184,7 @@ def _iter_line_profile_data(atom=PAPER_PLOT_ATOM):
     PAPER_PLOT_ATOM, and the files are those written for that atom alone."""
     fnoml_dir = Path(PRED_DIR) / "FFNOML"
     ml_intensity_dir = fnoml_dir / MODEL_DIR
-    bifrost_intensity_dir = fnoml_dir / "IO"
+    bifrost_intensity_dir = Path(PRED_DIR) / "ffnoml" / "reference" / "multi3d_synthesis"
     datasets_by_name = {dataset["NAME"]: dataset for dataset in MULTI3D_PRED_DATA}
     atoms_tag = active_atom_names_tag() if atom == PAPER_PLOT_ATOM else atom
     validate_paper_plot_atom()
