@@ -1,7 +1,8 @@
 # Paper appendix (app:additional): nw072100 snapshot 695 on the 240 x 240 x 450 grid of the Betzy Multi3D H I run (every third
 # native column, the 450 native heights from -1.0 to 12.5 Mm; make_multi3d_subgrid_inputs.py), with the model atom and solver
-# settings of the training references (atom.h6_tiago2, solver 2), the original Multi3D, stopped at maxiter = 400.
-# Multi3D populations: final storage/n of the run, written with the LTE populations (storage/hpop) to
+# settings of the training references (atom.h6_tiago2, solver 2), the original Multi3D: 400 iterations, then a restart
+# (useoldn, useoldopac, useoldrad = 1) for 500 more.
+# Multi3D populations: output/out_pop of the restarted run (NLTE = final storage/n, LTE, totn), copied to
 # bifrost_data/nw072100/695sub3/H/out_pop; FFNO populations: FFNOInversion forward run on the same grid
 # (runtime/forward_nw072100_695sub3_cpu_20261209). H-alpha: Forward.jl from both (analysis/multi3d_subgrid/forward.sh), line core
 # at index 50 of the 101-point grid and I_wing the mean Multi3D intensity at index 100 (+818 km/s), as for Table 2; r is the
