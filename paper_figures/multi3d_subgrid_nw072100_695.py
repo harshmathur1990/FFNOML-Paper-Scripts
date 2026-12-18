@@ -1,4 +1,4 @@
-# Paper appendix (app:additional): nw072100 snapshot 695 on the 240 x 240 x 450 grid of the Betzy Multi3D H I run (every third
+# Paper appendix (app:additional), the numbers of the text for nw072100 snapshot 695 (the figure: multi3d_subgrid_linecore.py) on the 240 x 240 x 450 grid of the Betzy Multi3D H I run (every third
 # native column, the 450 native heights from -1.0 to 12.5 Mm; make_multi3d_subgrid_inputs.py), with the model atom and solver
 # settings of the training references (atom.h6_tiago2, solver 2), the original Multi3D: 400 iterations, then a restart
 # (useoldn, useoldopac, useoldrad = 1) for 500 more.
@@ -11,10 +11,9 @@
 # Ca II: Betzy Multi3D run on the same grid with the atom and settings of the nw072100 481 Ca II run (atom.ca2, all useold* = 0),
 # converged at iteration 225; output/out_pop copied to bifrost_data/nw072100/695sub3/CA/out_pop. Ca II 8542 from both with
 # forward.sh (ATOM=CA): line core at index 50, I_wing at index 100 (+1627 km/s).
-import h5py, numpy as np, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+import h5py, numpy as np
 D = "/mn/stornext/d9/data/harshm/data/"
 G = D + "ffnoml/analysis/multi3d_subgrid/"
-OUT = "/mn/stornext/d9/data/harshm/FNOML-Paper/images/nw072100_695_linecore.pdf"
 DX = 0.3                                                                             # Mm
 
 f = open(D + "bifrost_data/nw072100/695sub3/mesh").read().split()
@@ -45,7 +44,6 @@ for lo, hi in ((0.5, 1.3), (1.3, 3), (3, 6), (6, 12.5)):
     print(f"z {lo}-{hi} Mm, Ca delta median per level " + " ".join(f"{np.median(d[l, s]):.3f}" for l in range(6)))
 del p, m, d
 
-maps = []
 for atom in ("H", "CA"):
     with h5py.File(G + f"training_FFNO3D_zscale_expand_lognlte/intensity_ml_nw072100_695sub3_FFNO3D_{atom}.h5") as h:
         X = h[f"{atom}/intensity"][...].astype(float)
@@ -60,18 +58,4 @@ for atom in ("H", "CA"):
           f"std ratio {x.std() / m.std():.2f}")
     mx, mm = X.mean((0, 1)), M.mean((0, 1))
     print(f"{atom} mean profile difference: {100 * (mx - mm).min() / iw:+.1f}% to {100 * (mx - mm).max() / iw:+.1f}% of I_wing")
-    maps.append((x, m))
 
-matplotlib.rc("font", size=8)
-fig, ax = plt.subplots(2, 2, figsize=(5.0, 4.9), constrained_layout=True)
-for i, ((x, m), line) in enumerate(zip(maps, (r"H$\alpha$", "Ca II 8542 Å"))):
-    ext = [0, x.shape[0] * DX, 0, x.shape[1] * DX]
-    vmin, vmax = np.percentile(np.concatenate([x.ravel(), m.ravel()]), [1, 99])
-    for j, (img, title) in enumerate(((x, "FFNO"), (m, "Multi3D"))):
-        im = ax[i, j].imshow(img.T, origin="lower", cmap="gray", vmin=vmin, vmax=vmax, extent=ext, interpolation="none")
-        ax[i, j].set_title(f"{chr(97 + 2 * i + j)}) {line}, {title}")
-    ax[i, 0].set_ylabel("$y$ [Mm]")
-    fig.colorbar(im, ax=ax[i], shrink=0.9, label="Line-core intensity")
-for j in range(2):
-    ax[1, j].set_xlabel("$x$ [Mm]")
-fig.savefig(OUT, dpi=300); print("wrote", OUT)
