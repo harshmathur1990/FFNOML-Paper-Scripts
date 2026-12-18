@@ -12,6 +12,14 @@ The first timings came from the log of Olivia job 3382655 (iterations 1–9, CG 
 job (segment 3, CG 50, 8 probes, median damping floor). §1 now has the measured split, and the Phase 1 table is
 re-estimated and re-ordered from it. Gains marked "est." are still estimates until each change is measured.
 
+**Updated after Phase 1 (18 Dec 2026).**
+- The Phase 1 code is done, regressed and pushed: FFNOML branch `perf-phase1-release-cache`, 8 commits on main
+  17ef2fd.
+- Its gain on Olivia is not measured yet, because Olivia is unreachable until about 20 Dec.
+- What was done, what was dropped and what is still open is in §2 and in the Phase 1 status table of §4. The local
+  measurements are in `data/ffnoml/analysis/phase1_release_cache_20261217/results.md`.
+- The plan for what comes next is in §6.
+
 ## 1. Where one ~470 s iteration goes
 
 Each LM iteration makes 44 derivative products, each calling both FFNO models (88 calls):
@@ -101,6 +109,15 @@ an iteration would still take ~105 s.
   - per-command phase times in the service
   - env-gated `torch.profiler` with `record_function` ranges (`FFNO_TORCH_PROFILE_DIR`)
   - optional nsys wrapper (`FFNO_NSYS`), not yet tested on Olivia
+- **Phase 1** (branch `perf-phase1-release-cache`; see the status table in §4):
+  - The allocator cache is kept between layers.
+  - GroupNorm uses one all-reduce.
+  - Spectral layers and the height operator read the host once per layer or call.
+  - The last block is not checkpointed.
+  - Rank 0 scatters and gathers the slabs on the device.
+  - The diagnostics monitor is woken at stop, which removes the ~1 s wait per `launch_gpu!`.
+  - The rank mesh moves FFNO tangents and cotangents in Float32.
+  - The height-span bug is fixed.
 
 **Still open:**
 
@@ -227,6 +244,21 @@ number of products.
 | 1c | slabs kept on the GPU, finiteness checks on the GPU, pinned/threaded transposes | data movement ~1.0 s (VJP) / ~0.7 s (JVP) per call | 30–50 s | 1–2 days | none |
 | 1f | gradient and probe VJPs batched into one call | per-call overhead ~2 s | 5–10 s (more with 8 probes) | 1 day | none |
 
+**Status after Phase 1 (18 Dec 2026).** Each "measured" figure is local (eagle7 T4s, hyades14). The Olivia
+measurement is pending.
+
+| # | done (FFNOML commit) | measured | open |
+| --- | --- | --- | --- |
+| 1b | `empty_cache()` kept off in the service (5a6124d, `FFNO_FSDP_RELEASE_CACHE=1` restores it); one all-reduce per GroupNorm (406b538); spectral layers: one all_gather and one host read per layer (a4bc279); height operator: one span/shared-heights read per call (cdf3360) | device mallocs per call 132–427 → 0 (+6% peak reserved memory); host reads per call on 2 ranks 38 → 4 (PREDICT), 37 → 3 (JVP), 74 → 4 (VJP); all outputs bitwise equal | `mem_get_info` in `free_device_memory` per pass; JVP primal and tangent in one all-to-all |
+| 1a | last block not checkpointed, `FFNO_FSDP_UNCHECKPOINTED_BLOCKS` (7e33910, default 1) | 160×16×16 VJP: 0.69 → 0.53 s at +3% memory; bitwise equal | no checkpointing at all would need ~3.8× activation memory (~120 GB of a GH200's 95 GB at Phase 0's 32 GB peak), so dropped; the recompute goes away with 2a |
+| 1e | diagnostics monitor woken at stop (1502bd7); rank-mesh tangents and cotangents in Float32 (b6c697a) | `launch_gpu!` round on 16 ranks 1.0085 → 0.0099 s. This was the ~1.1 s per product around the FFNO calls: diagnostics are always on under Slurm. Float32 rank mesh: half the bytes, results bitwise equal | mesh work, gather and socket send shared by CA and H; H and CA cotangents summed before one columns-VJP; populations (primal) still Float64 over MPI; `Gatherv`/`Scatterv`; per-call accept and barriers |
+| 1c | slabs scattered and gathered on the device (4942d43) | 0.46 GB over 32 slabs: scatter 0.21 → 0.07 s, gather 0.28 → 0.09 s | finiteness checks of the inputs still on the host; pinned memory |
+| 1f | deferred to 2a | most of its fixed per-call cost was the 1 s diagnostics wait, now gone | multi-cotangent backward through FSDP and every Julia stage; 2a's cached linearisation provides it |
+
+**Found on the way.** The height operator's periodic span was taken per rank, so results depended on the x split.
+On 2 CPU ranks with one tall column the error was up to 1.6e-4 in log10 populations, in 1.8% of the entries. It is
+now the maximum over all ranks (cdf3360) and covered by `test_tall_column_on_one_rank`.
+
 1d (replicated model instead of FSDP) moves to Phase 4: FSDP's parameter traffic is only ~3% of kernel time.
 
 **Order:**
@@ -314,3 +346,34 @@ These change the iterates, so they are judged on time to solution, not seconds p
    - Service micro-benchmarks: single JVP/VJP calls on eagle7.
    - End to end: Olivia.
 5. **`./run_regression.sh`, all parts,** before every commit or submission.
+
+## 6. Next steps (18 Dec 2026)
+
+1. **Measure Phase 1 on Olivia** when it is back (about 20 Dec).
+   - Use the test branch `tmp/phase1-release-cache`: Phase 1 plus the Phase 0 timers.
+   - Restart from the 3382655 checkpoint at CG 20 / 2 probes, so the numbers compare with §1.
+   - Compare the `PRODUCT iteration` lines, the service `COMMAND_OK` times and one `torch.profiler` trace against
+     Phase 0. Node counts are to be agreed before submitting.
+   - The measurement decides between steps 3 and 4. If the GPU is still mostly idle, 2b comes before 2a.
+2. **Until then, the rest of 1e and 1c (local work, measurable on hyades and eagle7):**
+   - CA and H share the mesh work.
+     - JVP: one feature tangent, one gather and one socket send for both species.
+     - VJP: the two cotangents summed before one columns-VJP and `distribute_field!`. The map is linear, so the
+       result is the same to rounding.
+   - Population primal in Float32 over MPI.
+   - Finiteness checks on the GPU.
+   - These are the last items of Phase 1 not depending on the Olivia numbers.
+3. **3a, preconditioner floor and CG stop.**
+   - It is the largest lever on time to solution: CG never converges, and CG 50 costs ~2.2× per iteration.
+   - The median-floor test already cut the objective much faster.
+   - Still open: a stop test on the preconditioned residual or the model decrease, and why the line search keeps
+     16–32× the CG step.
+   - It needs Olivia runs and is judged on time to solution, so it goes right after the Phase 1 measurement, in
+     parallel with step 4.
+4. **2a or 2b, chosen by the step 1 measurement.**
+   - 2a, FFNO linearisation cached per LM point: removes the forward from every call and enables 1f.
+   - 2b, CA and H concurrent on two 16-GPU groups: worth most if the GPUs are still idle half the time after 1b.
+5. **2c and 2d after that.**
+   - 2c: Julia overlapped with the FFNO calls.
+   - 2d: Julia linearisation cached per LM point.
+   - Each is re-estimated from the step 1 numbers first.
