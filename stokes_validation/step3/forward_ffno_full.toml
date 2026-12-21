@@ -1,0 +1,56 @@
+# Phase 7 step 3, run A: the zaug FFNO's H and Ca II populations on the full 504 x 504 RH atmosphere (depth 0-466), on
+# the fixed population mesh (452 levels; the adaptive one took 1494 here, three times the FFNO cost for the same lines). One Hα wavelength only: the run is for outputs/ffno_full/forward_atmosphere.h5
+# (populations/H, populations/CA, raw network output); the Stokes come from the given-population runs on a subset.
+mode = "forward"
+
+[inputs]
+initial_atmosphere_file = "inputs_full/atmosphere.h5"
+time_index = 1
+
+[outputs]
+intensity_units = "si"
+synthesis_file = "outputs/ffno_full/synthesis.h5"
+atmosphere_file = "outputs/ffno_full/forward_atmosphere.h5"
+
+[atmosphere]
+vertical_coordinate = "z"
+storage_order = "python"
+
+[atmosphere.datasets]
+z_m = "z_m"
+z_columns_m = "z_columns_m"
+x_m = "x_m"
+y_m = "y_m"
+temperature = "temperature"
+vx = "vx"
+vy = "vy"
+vz = "vz"
+Bx = "Bx"
+By = "By"
+Bz = "Bz"
+ne = "ne"
+hydrogen_populations = "hydrogen_populations"
+
+[population.mesh]
+refinement = "fixed"
+
+[equilibrium]
+eos_table_file = "inputs/eos_table_fullz.h5"
+
+[physics]
+redistribution = "non_prd"
+
+[observation]
+stokes = ["I"]
+
+[parallel]
+enabled = false
+
+[[regions]]
+name = "halpha"
+start_angstrom = 6562.80
+step_angstrom = 0.01
+count = 1
+normalization = 1.0
+psf_type = "none"
+sources = [{mode = "ffno"}]

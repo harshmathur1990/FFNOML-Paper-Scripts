@@ -1,0 +1,80 @@
+# Phase 7 step 3, run m3d: Stokes IQUV on every 4th column (126 x 126) from MULTI3D's H and the paper's 1.5D RH Ca II populations, production atoms (tiago2 fine-structure H,
+# atom.ca2 Ca II, Kurucz Fe I 6173), line_center reference, 64 threads.
+mode = "forward"
+
+[inputs]
+initial_atmosphere_file = "inputs_s4/atmosphere.h5"
+time_index = 1
+
+[outputs]
+intensity_units = "si"
+wavelength_frame = "air"
+synthesis_file = "outputs/m3d/synthesis.h5"
+atmosphere_file = "outputs/m3d/forward_atmosphere.h5"
+
+[atmosphere]
+vertical_coordinate = "z"
+storage_order = "python"
+
+[atmosphere.datasets]
+z_m = "z_m"
+z_columns_m = "z_columns_m"
+x_m = "x_m"
+y_m = "y_m"
+temperature = "temperature"
+vx = "vx"
+vy = "vy"
+vz = "vz"
+Bx = "Bx"
+By = "By"
+Bz = "Bz"
+ne = "ne"
+hydrogen_populations = "hydrogen_populations"
+
+[population.mesh]
+enabled = false
+
+[population.given]
+format = "hdf5"
+orientation = "identity"
+[population.given.files]
+H = "inputs_s4/given_populations.h5"
+CA = "inputs_s4/given_populations.h5"
+
+[physics]
+redistribution = "non_prd"
+line_center = "reference"
+
+[observation]
+stokes = ["I", "Q", "U", "V"]
+
+[parallel]
+enabled = false
+threads_per_rank = 64
+
+[[regions]]
+name = "halpha"
+start_angstrom = 6558.80
+step_angstrom = 0.01
+count = 800
+normalization = 1.0
+psf_type = "none"
+sources = [{mode = "ffno"}]
+
+[[regions]]
+name = "ca8542"
+start_angstrom = 8538.09
+step_angstrom = 0.01
+count = 800
+normalization = 1.0
+psf_type = "none"
+sources = [{mode = "ffno"}]
+
+[[regions]]
+name = "fe6173"
+start_angstrom = 6171.3352
+step_angstrom = 0.01
+count = 400
+normalization = 1.0
+psf_type = "none"
+sources = [{mode = "kurucz_lte", linelist_file = "../inputs/kurucz_fe6173.list"}]

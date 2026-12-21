@@ -26,6 +26,7 @@ scripts name absolute paths on the institute's disks (data under `/mn/stornext/d
 | `scripts/learning_curve*`, `scripts/preflight_learning_curve.py`, `scripts/submit_learning_curve.py`, `scripts/population_error_diagnostic.py` | Learning-curve experiments and checkpoint scoring |
 | `uq/`, `scripts/uq_*` | Uncertainty study (error atlas, MC dropout, fine-tuning branches, spectral errors) |
 | `response_run/` | Column responses, tangents, FALC and RH comparisons, viewing-angle checks, mixed regions |
+| `stokes_validation/` | Full-Stokes synthesis against the paper's RH 1.5D Stokes (en024048): atoms, damping, FFNO-population V and B∥ maps |
 | `figures/` | Figure scripts: synthesis maps, FALC, column response, viewing angle |
 | `scripts/plot_velocity_maps.py` | Intensity maps at Doppler offsets |
 | `compute_muspel_lte.jl`, `validate_multi3d_dep_loading.jl` | Muspel LTE populations; check of MULTI3D departure-coefficient loading |
