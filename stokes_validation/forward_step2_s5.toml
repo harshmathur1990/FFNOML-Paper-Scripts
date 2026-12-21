@@ -1,0 +1,64 @@
+# Phase 7 step 2, s5: Hα only, line_center reference (run_step2.sh sets the H atom).
+# Phase 7, step 1: the paper's RH 1.5D Stokes (en024048, mu = 1) from the same inputs: RH's atmosphere (z, T, v, B, ne,
+# its hydrogen populations), MULTI3D's H populations with RH's 10-level fine-structure atom, the paper's 1.5D RH Ca II
+# populations with RH's CaII.atom, Fe I 6173 in LTE from Kurucz. Every 16th column (32 x 32). SI, unnormalised.
+mode = "forward"
+
+[inputs]
+initial_atmosphere_file = "inputs/atmosphere.h5"
+time_index = 1
+
+[outputs]
+intensity_units = "si"
+wavelength_frame = "air"
+synthesis_file = "outputs/step2/synthesis_s5.h5"
+atmosphere_file = "outputs/step2/forward_atmosphere_s5.h5"
+
+[atmosphere]
+vertical_coordinate = "z"
+storage_order = "python"
+
+[atmosphere.datasets]
+z_m = "z_m"
+z_columns_m = "z_columns_m"
+x_m = "x_m"
+y_m = "y_m"
+temperature = "temperature"
+vx = "vx"
+vy = "vy"
+vz = "vz"
+Bx = "Bx"
+By = "By"
+Bz = "Bz"
+ne = "ne"
+hydrogen_populations = "hydrogen_populations"
+
+[population.mesh]
+enabled = false
+
+[population.given]
+format = "hdf5"
+orientation = "identity"
+[population.given.files]
+H = "inputs/given_populations.h5"
+CA = "inputs/given_populations.h5"
+
+[physics]
+redistribution = "non_prd"
+line_center = "reference"
+
+[observation]
+stokes = ["I", "Q", "U", "V"]
+
+[parallel]
+enabled = false
+
+[[regions]]
+name = "halpha"
+start_angstrom = 6558.80
+step_angstrom = 0.01
+count = 800
+normalization = 1.0
+psf_type = "none"
+sources = [{mode = "ffno"}]
+

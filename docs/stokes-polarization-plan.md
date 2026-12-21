@@ -67,3 +67,24 @@ Ca II 8542 with a 6-level atom, Fe I 6173 from Kurucz data in LTE), all field-fr
   difference from RH's treatment is expected to be small (as seen before).
 - Solver: today's scalar solver's order by default, a configuration option to change it.
 - No Paschen-Back, for hydrogen either.
+
+## Phase 6 decisions (21 Dec 2026)
+
+- `[physics] formal_solver` = "scalar" | "delo-linear". Default: delo-linear when the observation/outputs ask for Q, U or
+  V, scalar for Stokes I alone (today's runs bit for bit). Q/U/V with "scalar" is an error. "delo-linear" with Stokes I
+  alone is the option for Zeeman-split I (fitting B from I).
+- FFNO lines without Landé factors in a Stokes run: unsplit (η_I only) with a warning naming them, as Kurucz lines.
+- One commit for all routes: columns, multi-camera datasets, spherical views, docs and example configs.
+
+## Phase 7 results (21 Dec 2026; scripts in `stokes_validation/`)
+
+- Step 1: FFNOML reproduces the paper's RH IQUV from the same inputs once the atomic data match (Hα I rms 0.6%, V peaks
+  0.98; Ca 8542 I 2%, V 1.00). Differences found: the hydrogen linear Stark constant (FFNOML, Muspel and MULTI3D use
+  4π·0.425 times RH's), the paper's Ca van der Waals 0.71 x RH's `CaII.atom`, Fe abundance and log gf, Muspel's
+  continuum 1.5-2.7% above RH's. The linear Stark of the "Settled" note is therefore not small against RH (it doubles
+  the photospheric Hα damping), but it is MULTI3D's, so FFNOML keeps it.
+- Step 2: the tiago2 fine-structure atom against the paper's atom: Hα wings +1.7% (van der Waals), core 1.0006, centre
+  3 mÅ, polarization peaks within 1%.
+- Step 3: zaug FFNO populations (full 504 x 504), Stokes on every 4th column: weak-field B∥ against RH, Hα corr 0.995
+  slope 0.97, Ca 8542 corr 0.984 slope 0.99.
+- Step 4 (1.5D LM inversion of B) dropped.
