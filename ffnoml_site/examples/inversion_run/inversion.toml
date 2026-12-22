@@ -1,7 +1,8 @@
 # L-BFGS example including production Kurucz LTE lines. Analytic LM rejects those opaque kernels.
 # For LM use examples/inversion_run/inversion_lm.toml (H/Ca only, fixed cubic mesh).
+geometry = "cartesian"                 # flat views at mu = 1, the columns the pixels
+
 [inputs]
-observation_file = "inputs/observations.h5"
 initial_atmosphere_file = "inputs/initial_atmosphere.h5"
 time_index = 1
 
@@ -33,15 +34,10 @@ vz = "vz"
 # By = "By"
 # Bz = "Bz"
 
-
-# Views (FFNOInversion.jl/docs/multi-view-observations/README.md). The input is always vertical columns, and the
-# normal view (mu = 1, named "normal") is always computed on them. [[views]] lists inclined views only, sampled along
-# rays from the vertical columns; each is written to views/<name>/ of both output files. The normal view is written at
-# the root when the run uses it, or always with [outputs] normal_view = true.
-# [[views]]
-# name = "inclined"
-# mu = 0.8                     # cos(theta), 0 < mu < 1
-# azimuth_deg = 0.0            # direction of the tilt, from +x toward +y
+# Other views (FFNOInversion.jl docs: "Views, cameras and spherical geometry"): the root of both output files holds the
+# view from directly above (mu = 1) with [outputs] views = ["sun"]; other views are sampled along rays from the columns,
+# into views/<name>/. In [outputs]:
+# views = [{name = "inclined", mu = 0.8, azimuth_deg = 0.0}]   # mu < 1; the tilt's direction, from +x toward +y
 
 [equilibrium]
 # HSEMHS reconstructs Pgas, rho, ne and the derived coordinate (height here) in process. The mode follows from
@@ -64,34 +60,34 @@ align = "ptot"               # "ptot": P + B^2/2mu0 equal at one height (B = 0 i
 dx_m = 48000.0
 dy_m = 48000.0
 
-[[regions]]
+[[lines]]
+name = "halpha"
 start_angstrom = 6561.92
 step_angstrom = 0.020
 count = 88
 normalization = 4.323060e-05
-psf_type = "none"
 
-[[regions.sources]]
+[[lines.sources]]
 mode = "ffno"    # every line of the FFNO atoms centred in this region: levels and species come from the atom files
 
-[[regions]]
+[[lines]]
+name = "ca8542"
 start_angstrom = 8540.23102
 step_angstrom = 0.04267
 count = 88
 normalization = 4.227725e-05
-psf_type = "none"
 
-[[regions.sources]]
+[[lines.sources]]
 mode = "ffno"
 
-[[regions]]
+[[lines]]
+name = "fe6302"
 start_angstrom = 6301.24942
 step_angstrom = 0.01007
 count = 46
 normalization = 4.054384e-05
-psf_type = "none"
 
-[[regions.sources]]
+[[lines.sources]]
 mode = "kurucz_lte"
 linelist_file = "inputs/kurucz_6302.list"
 
@@ -123,19 +119,6 @@ redistribution = "non_prd"
 # ffno_population_limit = 1.09  # largest total of a species' levels, as a multiple of what rho holds; 0 turns it off
 # ffno_no_inversion = true      # the upper level is capped where the line opacity would turn negative
 # The continuum is Muspel's with hydrogen from the EOS; FFNO populations never enter it.
-
-[observation]
-stokes = ["I"]
-
-[observation.datasets]
-intensity = "intensity"
-sigma = "sigma"
-wavelength_weights = "wavelength_weights"
-spatial_weights = "spatial_weights"
-
-[observation.gaussian_psf]
-spatial_fwhm_x_m = 96000.0
-spatial_fwhm_y_m = 96000.0
 
 [regularization]
 horizontal_order = 1
@@ -182,7 +165,7 @@ scale = 1000.0
 
 [[inversion.controls]]
 # "vlos" equals "vz" here (the normal view's line of sight is vertical); it is rejected with camera datasets.
-variable = "vz"
+variable = "vlos"
 log_tau_nodes = [-8.0, -7.0, -6.0, -5.0, -4.0, -3.0, -2.0, -1.0, 0.0, 1.5]
 control_nx = 8
 control_ny = 8
@@ -227,3 +210,46 @@ gpu_connect_timeout_seconds = 180.0
 gpu_status_timeout_seconds = 300.0
 gpu_diagnostic_interval_seconds = 30.0
 gpu_diagnostics_directory = ""
+
+[frame]
+reference = "sun"                      # vlos, vx_sky, vy_sky are the vertical and the box's x and y velocities
+
+# inputs/observations.h5 of the old form split into one group per line: ffnoml_site/tools/split_observations.jl
+[[observations]]
+name = "halpha"
+file = "inputs/observations_lines.h5"
+group = "halpha"
+storage_order = "julia"
+line = "halpha"
+view = {mu = 1.0, pixel_m = 48000.0}
+continuum = 1.0                         # the file holds intensity in units of the line's normalization
+spectral_response = "none"
+psf = {type = "gaussian", fwhm_m = 96000.0}
+mask = "mask"                           # the old wavelength and spatial weights
+weight = 88                        # in proportion to its samples (its wavelengths): every sample counts as in the old run when all are fitted
+
+[[observations]]
+name = "ca8542"
+file = "inputs/observations_lines.h5"
+group = "ca8542"
+storage_order = "julia"
+line = "ca8542"
+view = {mu = 1.0, pixel_m = 48000.0}
+continuum = 1.0                         # the file holds intensity in units of the line's normalization
+spectral_response = "none"
+psf = {type = "gaussian", fwhm_m = 96000.0}
+mask = "mask"                           # the old wavelength and spatial weights
+weight = 88                        # in proportion to its samples (its wavelengths): every sample counts as in the old run when all are fitted
+
+[[observations]]
+name = "fe6302"
+file = "inputs/observations_lines.h5"
+group = "fe6302"
+storage_order = "julia"
+line = "fe6302"
+view = {mu = 1.0, pixel_m = 48000.0}
+continuum = 1.0                         # the file holds intensity in units of the line's normalization
+spectral_response = "none"
+psf = {type = "gaussian", fwhm_m = 96000.0}
+mask = "mask"                           # the old wavelength and spatial weights
+weight = 46                        # in proportion to its samples (its wavelengths): every sample counts as in the old run when all are fitted

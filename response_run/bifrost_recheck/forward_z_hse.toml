@@ -36,35 +36,33 @@ anchor = "bottom"
 P_ref_pa = 5.222e6
 tau_top = "exp_tail"
 
-[[regions]]
+[[lines]]
+name = "halpha"
 start_angstrom = 6558.0
 step_angstrom = 0.02
 count = 701
 normalization = 1.0
-psf_type = "none"
 
-[[regions.sources]]
+[[lines.sources]]
 mode = "ffno"
 species = "H"
 line = "halpha"
 
-[[regions]]
+[[lines]]
+name = "ca_ii_8542"
 start_angstrom = 8534.0
 step_angstrom = 0.02
 count = 601
 normalization = 1.0
-psf_type = "none"
 
-[[regions.sources]]
+[[lines.sources]]
 mode = "ffno"
 species = "CA"
 line = "ca_ii_8542"
 
 [physics]
-redistribution = "non_prd"
-
-[observation]
 stokes = ["I"]
+redistribution = "non_prd"
 
 [parallel]
 enabled = true

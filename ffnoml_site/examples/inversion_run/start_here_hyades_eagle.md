@@ -74,32 +74,34 @@ described in [START_HERE.md, section 3](START_HERE.md#3-check-the-atmosphere-and
 - **`[population.mesh]`:** on by default (the FFNO sees its training heights, −1 to 14 Mm). `enabled = false` gives the
   FFNO the atmosphere's own heights: for a snapshot with a corona that can be twice the depth, and memory and time grow
   with it (section 4).
-- **`[[regions]]`:** for example dense and wide, ±4 Å around each line at 5 mÅ:
+- **`[[lines]]`:** for example dense and wide, ±4 Å around each line at 5 mÅ:
 
 ```toml
-[[regions]]
+[[lines]]
+name = "halpha"
 start_angstrom = 6558.8
 step_angstrom = 0.005
 count = 1601        # 6558.8-6566.8 A
 normalization = 4.323060e-05
-psf_type = "none"
 
-[[regions.sources]]
+[[lines.sources]]
 mode = "ffno"
 
-[[regions]]
+[[lines]]
+name = "ca8542"
 start_angstrom = 8538.1085
 step_angstrom = 0.005
 count = 1601        # 8538.11-8546.11 A
 normalization = 4.227725e-05
-psf_type = "none"
 
-[[regions.sources]]
+[[lines.sources]]
 mode = "ffno"
 ```
 
-  A region must contain the centre of an FFNO line, or the run stops with "no line of the atoms has its centre there".
-- **`[observation.gaussian_psf]`:** remove the section (or set both FWHMs to 0) for unblurred spectra.
+  A line's window must contain the centre of an FFNO line, or the run stops with "no line of the atoms has its centre there".
+- **`[[observations]]`:** each holds one line's blurred images (`psf`, 96 km in the example), written to
+  `datasets/<line>/` of the synthesis file; `[outputs] views = ["sun"]` writes the unblurred spectra at its root. Remove
+  the `[[observations]]` for unblurred spectra only.
 
 ## 4. Choose the nodes, the GPUs and check the memory
 
@@ -230,7 +232,7 @@ host from `torchrun`. If the run is killed, check that no ranks are left on the 
 ## Switch to inversion
 
 Use `inversion_lm.toml` (analytic LM) or `inversion.toml` (L-BFGS) instead of `forward_z.toml`, with
-`inputs/observations.h5`, `[parallel] enabled = true` and fresh output and checkpoint paths, and the same `run.sh`.
+`inputs/observations_lines.h5`, `[parallel] enabled = true` and fresh output and checkpoint paths, and the same `run.sh`.
 `[solver] resume = "if_present"` continues from the checkpoint when the script is started again; to write the outputs
 of a checkpoint without iterating, append `--finish` to the `run_hyades_batched_lm.jl` command. Reverse mode needs
 much more host RAM than prediction on the service host; see the
@@ -243,7 +245,7 @@ settings.
 | --- | --- |
 | The ranks hang in `MPI_Init` | MPI must use one interface across hosts; the launcher pins `ibp65s0` for more than one host. A host without it (hyades4) cannot be used with others. |
 | Startup takes many minutes | Mixed CPU types compile package images once per type; use one type. |
-| `no line of the atoms has its centre there` | A `[[regions]]` window misses the line centre; widen it. |
+| `no line of the atoms has its centre there` | A `[[lines]]` window misses the line centre; widen it. |
 | A rank fails waiting for the service | `gpu_status_timeout_seconds` is shorter than a prediction; raise it. |
 | `FSDP launcher exited before the service became ready` | Read `diagnostics/ffno-fsdp-service-*.log`; a port in use: pick another `FFNO_FSDP_SERVICE_PORT`. |
 | The service is killed (out of memory) | The cube's hidden fields exceed the eagle host's RAM (section 4). |

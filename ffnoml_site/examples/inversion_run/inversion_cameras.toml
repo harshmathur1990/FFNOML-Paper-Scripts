@@ -5,6 +5,8 @@
 # For 252 x 252 independent columns set every control_nx/control_ny to 252 (3,175,200 controls).
 mode = "inversion"
 
+geometry = "cartesian"                 # flat views: these synthetic cameras have no pointing
+
 [inputs]
 initial_atmosphere_file = "inputs/initial_atmosphere.h5"
 time_index = 1
@@ -16,8 +18,7 @@ time_index = 1
 intensity_units = "cgs"
 synthesis_file = "outputs/synthesis.h5"
 atmosphere_file = "outputs/inverted_atmosphere.h5"
-# normal_view = true          # also write the normal view (mu = 1) at the root of both files; by default it is
-#                             # written only when used (a dataset with view = "normal"). Inclined views: views/<name>/
+# views = ["sun"]             # also write the view from directly above (mu = 1) at the root of both files
 
 [atmosphere]
 # native vertical coordinate of the input: "log10tau500" (this file) or "z" (see forward_z.toml)
@@ -39,9 +40,8 @@ vz = "vz"
 # By = "By"
 # Bz = "Bz"
 
-
 # The input is vertical columns. The normal view (mu = 1, named "normal") is always available; the inclined views
-# listed in [[views]] below are sampled along rays from the vertical columns and equilibrium heights.
+# of the [[observations]] below are sampled along rays from the vertical columns and equilibrium heights.
 
 [equilibrium]
 # HSEMHS reconstructs Pgas, rho, ne and the derived coordinate (height here) in process. The mode follows from
@@ -71,7 +71,6 @@ start_angstrom = 6561.92
 step_angstrom = 0.020
 count = 88
 normalization = 4.323060e-05
-psf_type = "none"
 
 [[lines.sources]]
 mode = "ffno"    # every line of the FFNO atoms centred in this region: levels and species come from the atom files
@@ -82,7 +81,6 @@ start_angstrom = 8540.23102
 step_angstrom = 0.04267
 count = 88
 normalization = 4.227725e-05
-psf_type = "none"
 
 [[lines.sources]]
 mode = "ffno"
@@ -116,20 +114,6 @@ redistribution = "non_prd"
 # ffno_no_inversion = true      # the upper level is capped where the line opacity would turn negative
 # The continuum is Muspel's with hydrogen from the EOS; FFNO populations never enter it.
 
-[[views]]
-name = "earth"
-mu = 0.7
-azimuth_deg = 15.0
-geometry = "inclined"
-
-# Add another view and datasets referencing it to fit a second observer. A dataset may also use view = "normal"
-# (disk-centre data); the normal view is never listed in [[views]].
-# [[views]]
-# name = "solar_orbiter"
-# mu = 0.9
-# azimuth_deg = 70.0
-# geometry = "inclined"
-
 [[lines]]
 name = "fe6173"
 start_angstrom = 6172.5
@@ -137,41 +121,6 @@ step_angstrom = 0.01
 count = 161
 normalization = 4.0e-5
 sources = [{mode = "kurucz_lte", linelist_file = "inputs/kurucz_6173.list"}]
-
-[[datasets]]
-name = "sst_halpha"
-view = "earth"
-lines = ["halpha"]
-file = "inputs/sst_halpha.h5"  # relative to this TOML
-storage_order = "python"
-wavelength_frame = "air"
-weight = 1.0
-spectral_response = {type = "gaussian", fwhm_angstrom = 0.066}
-spatial = {pixel_arcsec = 0.059, observer_distance_au = 1.0, roll_deg = 0.0, integration_subpixels = 2}
-
-[[datasets]]
-name = "sst_ca8542"
-view = "earth"
-lines = ["ca8542"]
-file = "inputs/sst_ca8542.h5"
-weight = 1.0
-spectral_response = {type = "fpi", file = "inputs/crisp_ca_transmission.h5"}
-spatial = {pixel_arcsec = 0.059, observer_distance_au = 1.0, roll_deg = 0.0, integration_subpixels = 2}
-
-[[datasets]]
-name = "hmi_fe6173"
-view = "earth"
-lines = ["fe6173"]
-file = "inputs/hmi_filtergrams.h5"
-weight = 1.0
-spectral_response = {type = "filters", file = "inputs/hmi_transmission.h5"}
-spatial = {pixel_arcsec = 0.5, observer_distance_au = 1.0, roll_deg = 0.0, integration_subpixels = 2}
-
-# Optional fixed height mesh for ray integration. When omitted, native-z keeps
-# its mesh; logtau uses the initial equilibrium's mean heights, held fixed.
-# Supply a well resolved mesh covering all line formation regions for science.
-# [camera_rays]
-# z_m = [2000000.0, 1500000.0, 1000000.0, 500000.0, 0.0, -300000.0]
 
 [regularization]
 horizontal_order = 1
@@ -216,7 +165,7 @@ upper = 150000.0
 scale = 1000.0
 
 [[inversion.controls]]
-variable = "vx"
+variable = "vx_sky"
 log_tau_nodes = [-8.0, -7.0, -6.0, -5.0, -4.0, -3.0, -2.0, -1.0, 0.0, 1.5]
 control_nx = 8
 control_ny = 8
@@ -225,7 +174,7 @@ upper = 30000.0
 scale = 1000.0
 
 [[inversion.controls]]
-variable = "vy"
+variable = "vy_sky"
 log_tau_nodes = [-8.0, -7.0, -6.0, -5.0, -4.0, -3.0, -2.0, -1.0, 0.0, 1.5]
 control_nx = 8
 control_ny = 8
@@ -234,7 +183,7 @@ upper = 30000.0
 scale = 1000.0
 
 [[inversion.controls]]
-variable = "vz"
+variable = "vlos"
 log_tau_nodes = [-8.0, -7.0, -6.0, -5.0, -4.0, -3.0, -2.0, -1.0, 0.0, 1.5]
 control_nx = 8
 control_ny = 8
@@ -270,3 +219,47 @@ gpu_connect_timeout_seconds = 180.0
 gpu_status_timeout_seconds = 300.0
 gpu_diagnostic_interval_seconds = 30.0
 gpu_diagnostics_directory = ""
+
+# Optional fixed height mesh for ray integration. When omitted, native-z keeps
+# its mesh; logtau uses the initial equilibrium's mean heights, held fixed.
+# Supply a well resolved mesh covering all line formation regions for science.
+# [camera_rays]
+# z_m = [2000000.0, 1500000.0, 1000000.0, 500000.0, 0.0, -300000.0]
+
+[frame]
+reference = "sun"                      # vertical columns; vlos, vx_sky, vy_sky are vz, vx, vy
+
+# The cameras of one observer at mu = 0.7 (azimuth 15 deg from +x toward +y). Add [[observations]] with another view for a
+# second observer, or view = {mu = 1.0, ...} for disk-centre data.
+[[observations]]
+name = "sst_halpha"
+file = "inputs/sst_halpha.h5"                  # relative to this TOML; intensity (Stokes, wavelength, y, x, or with time first), wavelength_m, sigma
+line = "halpha"
+view = {mu = 0.7, azimuth_deg = 15.0, pixel_m = 42790.98568432708, roll_deg = 20.946074372103926}   # 0.059 arcsec at 1 AU; roll_deg: the old camera roll 0
+continuum = 1.0                         # the file's unit of the line's normalization
+spectral_response = {type = "gaussian", fwhm_angstrom = 0.066}
+psf = "none"
+integration_subpixels = 2
+weight = 1.0
+
+[[observations]]
+name = "sst_ca8542"
+file = "inputs/sst_ca8542.h5"                  # relative to this TOML; intensity (Stokes, wavelength, y, x, or with time first), wavelength_m, sigma
+line = "ca8542"
+view = {mu = 0.7, azimuth_deg = 15.0, pixel_m = 42790.98568432708, roll_deg = 20.946074372103926}   # roll_deg: the old camera roll 0
+continuum = 1.0                         # the file's unit of the line's normalization
+spectral_response = {type = "fpi", file = "inputs/crisp_ca_transmission.h5"}
+psf = "none"
+integration_subpixels = 2
+weight = 1.0
+
+[[observations]]
+name = "hmi_fe6173"
+file = "inputs/hmi_filtergrams.h5"                  # relative to this TOML; intensity (Stokes, wavelength, y, x, or with time first), wavelength_m, sigma
+line = "fe6173"
+view = {mu = 0.7, azimuth_deg = 15.0, pixel_m = 362635.47190107696, roll_deg = 20.946074372103926}   # 0.5 arcsec at 1 AU; roll_deg: the old camera roll 0
+continuum = 1.0                         # the file's unit of the line's normalization
+spectral_response = {type = "file", file = "inputs/hmi_transmission.h5"}
+psf = "none"
+integration_subpixels = 2
+weight = 1.0

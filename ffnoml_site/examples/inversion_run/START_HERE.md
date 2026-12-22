@@ -123,8 +123,8 @@ Before submission, set:
 - `[equilibrium] eos_table_file` to the HSEMHS EOS table: the template's `inputs/eos_table_fullz.h5` is the link made in section 2, and the preflight requires it. The pressure boundary is HSEMHS's: for native log-tau input the τ-hydrostatic top closure sets it (`[equilibrium.column_ltau]`), for native log-m input P = g m does (`[equilibrium.column_logm]`), for native-z input `[equilibrium.column_z] anchor` and `P_ref_pa` do. There is no top-pressure or top-density setting in FFNO.
 - `storage_order = "python"` when the atmosphere file was written by NumPy/h5py or C; the supplied template uses this setting.
 - `[grid] dx_m` and `dy_m` to the actual horizontal spacing in metres.
-- `[[regions]]` air wavelengths (Å), counts and line lists. The example synthesizes H alpha and Ca II 8542 through FFNO and an LTE Fe 6302 region; only the last needs a Kurucz line list. Each region's `normalization` divides that region's spectra, written and observed, in the `[outputs] intensity_units` unit (`cgs` in the examples); overlapping regions must state the same value. Its `psf_type`/`psf_file` are checked but no per-region PSF is applied.
-- `[observation.gaussian_psf]`: the example applies a **96 km spatial blur**. Set both spatial FWHM values to `0.0` for unblurred spectra. This section controls synthetic output even without observations.
+- `[[lines]]` (each with a `name`): air wavelengths (Å), counts and line lists. The example synthesizes H alpha and Ca II 8542 through FFNO and an LTE Fe 6302 region; only the last needs a Kurucz line list. Each line's `normalization` divides that line's spectra, written and observed, in the `[outputs] intensity_units` unit (`cgs` in the examples); overlapping lines must state the same value.
+- `[[observations]]`: the example writes each line's images with a **96 km spatial blur** (`psf`) to `datasets/<line>/` of the synthesis file, without a data file; `[outputs] views = ["sun"]` keeps the unblurred spectra at its root. Remove the `[[observations]]` (and set `[physics] stokes`) for unblurred spectra only.
 
 How the run treats the atmosphere (details in the [package README](../../FFNOInversion.jl/README.md#physics-and-numerics)):
 
@@ -199,20 +199,20 @@ For the printed job ID, use `squeue -j JOB_ID` and, after completion,
 `slurm-JOB_ID.err`; GPU details are under `diagnostics/slurm-JOB_ID/`.
 A successful forward run writes:
 
-- `outputs/synthesis.h5`: `intensity` with axes `(time,Stokes,wavelength,y,x)`, `wavelength_m` (air unless `[outputs] wavelength_frame = "vacuum"`; attribute `wavelength_frame`), and provenance. Spectra include the `[observation.gaussian_psf]` blur and are in `[outputs] intensity_units` (attribute `units`) divided by the region `normalization` (dataset `normalization`).
+- `outputs/synthesis.h5`: `intensity` with axes `(time,Stokes,wavelength,y,x)`, `wavelength_m` (air unless `[outputs] wavelength_frame = "vacuum"`; attribute `wavelength_frame`), and provenance. Its root holds the unblurred spectra (`[outputs] views = ["sun"]`), `datasets/<line>/` the blurred images of each `[[observations]]`; both are in `[outputs] intensity_units` (attribute `units`) divided by the line's `normalization` (dataset `normalization`).
 - `outputs/forward_atmosphere.h5`: atmospheric fields including `pgas`, `rho`, `ne`, `z` (and `column_mass` when you supplied thermodynamics), and `populations/H` and `populations/CA` (population axes `(level,z,y,x)`). Both files record `execution_mode = "forward"`.
 
 For analytic **LM inversion**, start with [`inversion_lm.toml`](inversion_lm.toml):
 `method = "lm"`, `jacobian = "analytic"`, `linear_solver = "krylov"`.
 It uses LTE column HSE on log tau, H/Ca only, five ten-node control maps, and the fixed cubic mesh.
-Adapt observations, regions, grid spacing and map sizes. Enable `[parallel]` for MPI;
+Adapt observations, lines, grid spacing and map sizes. Enable `[parallel]` for MPI;
 the template defaults to a single Julia process. Krylov currently excludes native-z and MHS tangents;
 production Kurucz LTE lines and adaptive meshes are excluded from analytic LM.
 Use fresh checkpoints when switching solver/backend. The [solver reference](../../FFNOInversion.jl/README.md#analytic-lm-including-full-maps)
 and [Hyades/Eagle7 guide](../../FFNOInversion.jl/docs/hyades-batched-lm.md) describe damping, CG, memory and restart.
 Inversion is also available through the batched GPU service; Olivia is not required.
 
-For **L-BFGS inversion**, add `inputs/observations.h5`, edit `inversion.toml` to match the
+For **L-BFGS inversion**, add `inputs/observations_lines.h5` (one group per line; see README.md), edit `inversion.toml` to match the
 same atmosphere, wavelength grid and Gaussian PSF, then set controls,
 bounds and a positive `solver.max_iterations`. Observations are in `[outputs] intensity_units` divided by the region `normalization`, and need `intensity`
 and positive `sigma` with `(time,Stokes,wavelength,y,x)`, `wavelength_weights`
@@ -230,7 +230,7 @@ configuration](inversion.toml) for fitting options. What worked on FALC:
 - **Mesh:** `[population.mesh] refinement = "fixed"` and `interpolation = "cubic"` (in `inversion.toml`); the adaptive mesh
   breaks the gradient in an inversion.
 - **Nodes:** 10 per variable at log τ500 = −8, −7, −6, −5, −4, −3, −2, −1, 0, 1.5, with T allowed up to 150 kK at the top.
-- **Lines:** invert Hα together with Ca II 8542 (two `[[regions]]`, one observation file concatenated along wavelength);
+- **Lines:** invert Hα together with Ca II 8542 (two `[[lines]]`, one `[[observations]]` entry per line, in one file with a group per line);
   Hα alone fits without fixing the atmosphere.
 - **Stopping:** a relative `objective_tolerance` of 1e-5 (≈ Δχ² < 1e-3 at χ² ≈ 100). `objective_patience` decides how many
   slow iterations in a row end the run.

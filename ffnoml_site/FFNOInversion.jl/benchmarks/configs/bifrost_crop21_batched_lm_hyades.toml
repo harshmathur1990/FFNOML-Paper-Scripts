@@ -1,8 +1,9 @@
 # Bounded validation: joint H/Ca, 21 by 21 pixels, 10 nodes per variable.
 mode = "inversion"
 
+geometry = "cartesian"                 # flat views at mu = 1, the columns the pixels
+
 [inputs]
-observation_file = "/mn/stornext/d9/data/harshm/data/ffnoml/models/zaug/ffnoinversion/en024048_hion_385_inv_haca/crop21/data/observations_ha_ca8542.h5"
 # FALC (v = 0) with vturb = 1 km/s on every column, as the FALC tests: can the inversion steer from FALC to the MULTI3D profiles
 initial_atmosphere_file = "/mn/stornext/d9/data/harshm/data/ffnoml/models/zaug/ffnoinversion/en024048_hion_385_inv_haca/crop21/data/start_falc_vturb1km.h5"
 time_index = 1
@@ -43,45 +44,31 @@ dy_m = 95238.1
 
 # 6561.46 ... 6564.46 Å air: MULTI3D's H-alpha core (6562.96 Å, the atom file's energies) +- 1.5 Å.
 # Must equal START_A, STEP_A, COUNT, NORMALIZATION of build_inputs.py.
-[[regions]]
+[[lines]]
+name = "halpha"
 start_angstrom = 6561.46
 step_angstrom = 0.03
 count = 101
 normalization = 4.323060e-05
-psf_type = "none"
 
-[[regions.sources]]
+[[lines.sources]]
 mode = "ffno"
 
 # 8540.10 ... 8544.10 Å air: MULTI3D's core 8542.09 Å (atom.ca2 level energies) +- 2 Å (as en024048_hion_385_inv_ca8542)
-[[regions]]
+[[lines]]
+name = "ca8542"
 start_angstrom = 8540.10
 step_angstrom = 0.04
 count = 101
 normalization = 3.0e-05
-psf_type = "none"
 
-[[regions.sources]]
+[[lines.sources]]
 mode = "ffno"
 
 [physics]
 redistribution = "non_prd"
 # MULTI3D centres H-alpha on atom.h6_tiago2's level energies (6562.96 Å air); "reference" would put ours at 6562.80
 line_center = "atom"
-
-[observation]
-stokes = ["I"]
-
-[observation.datasets]
-intensity = "intensity"
-sigma = "sigma"
-wavelength_weights = "wavelength_weights"
-spatial_weights = "spatial_weights"
-
-# the observations are MULTI3D's unblurred intensities
-[observation.gaussian_psf]
-spatial_fwhm_x_m = 0.0
-spatial_fwhm_y_m = 0.0
 
 [regularization]
 horizontal_order = 1
@@ -127,7 +114,7 @@ upper = 150000.0
 scale = 1000.0
 
 [[inversion.controls]]
-variable = "vz"
+variable = "vlos"
 log_tau_nodes = [-8.0, -7.0, -6.0, -5.0, -4.0, -3.0, -2.0, -1.0, 0.0, 1.5]
 control_nx = 21
 control_ny = 21
@@ -137,7 +124,7 @@ scale = 1000.0
 
 # vx, vy reach the synthesis only through the FFNO populations (mu = 1)
 [[inversion.controls]]
-variable = "vx"
+variable = "vx_sky"
 log_tau_nodes = [-8.0, -7.0, -6.0, -5.0, -4.0, -3.0, -2.0, -1.0, 0.0, 1.5]
 control_nx = 21
 control_ny = 21
@@ -146,7 +133,7 @@ upper = 30000.0
 scale = 1000.0
 
 [[inversion.controls]]
-variable = "vy"
+variable = "vy_sky"
 log_tau_nodes = [-8.0, -7.0, -6.0, -5.0, -4.0, -3.0, -2.0, -1.0, 0.0, 1.5]
 control_nx = 21
 control_ny = 21
@@ -193,3 +180,33 @@ gpu_diagnostics_directory = ""
 refinement = "fixed"
 # natural cubic splines column <-> mesh: linear kinks the objective where a column point crosses a mesh height
 interpolation = "cubic"
+
+[frame]
+reference = "sun"                      # vlos, vx_sky, vy_sky are the vertical and the box's x and y velocities
+
+# observations_ha_ca8542.h5 split into one group per line (split_observations.jl)
+[[observations]]
+name = "halpha"
+file = "/mn/stornext/d9/data/harshm/data/ffnoml/models/zaug/ffnoinversion/en024048_hion_385_inv_haca/crop21/data/observations_ha_ca8542_lines.h5"
+group = "halpha"
+storage_order = "julia"
+line = "halpha"
+view = {mu = 1.0, pixel_m = 95238.1}
+continuum = 1.0                         # the file holds intensity in units of the line's normalization
+spectral_response = "none"
+psf = "none"
+mask = "mask"                           # the old wavelength and spatial weights
+weight = 44541                        # its weighted samples: every sample counts as in the old run
+
+[[observations]]
+name = "ca8542"
+file = "/mn/stornext/d9/data/harshm/data/ffnoml/models/zaug/ffnoinversion/en024048_hion_385_inv_haca/crop21/data/observations_ha_ca8542_lines.h5"
+group = "ca8542"
+storage_order = "julia"
+line = "ca8542"
+view = {mu = 1.0, pixel_m = 95238.1}
+continuum = 1.0                         # the file holds intensity in units of the line's normalization
+spectral_response = "none"
+psf = "none"
+mask = "mask"                           # the old wavelength and spatial weights
+weight = 44541                        # its weighted samples: every sample counts as in the old run
