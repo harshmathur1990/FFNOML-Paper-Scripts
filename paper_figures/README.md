@@ -19,6 +19,7 @@ PYTHON=~/env/bin/python ./figs_CA.sh   # Ca II figures
 | `fig:additional`, `tab:additional` | `additional_snapshots.py` (after the steps below) | `zaug_paper_figs/figs/additional_snapshots_line_core.pdf`, `additional_snapshots.json` |
 | `fig:falc` | `../figures/falc/native_grid/paper_fig_falc.py` | see its README |
 | `fig:ffno_scheme` | `../generate_ffno_schematic_matplotlib.py` | |
+| `tab:gnn`, `app:gnn` | `gnn_table2/` (README there) | `models/gnn_ffnoml_6x6/pipeline_predictions/table2_gnn.tex` |
 
 The paper's `images/` holds copies of these outputs, with `_s0957` appended to the names of all but the nw072100, FAL-C
 and schematic figures.
