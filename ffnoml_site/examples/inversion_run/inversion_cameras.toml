@@ -18,7 +18,7 @@ time_index = 1
 intensity_units = "cgs"
 synthesis_file = "outputs/synthesis.h5"
 atmosphere_file = "outputs/inverted_atmosphere.h5"
-# views = ["sun"]             # also write the view from directly above (mu = 1) at the root of both files
+# views = ["normal"]             # also write the view from directly above (mu = 1) at the root of both files
 
 [atmosphere]
 # native vertical coordinate of the input: "log10tau500" (this file) or "z" (see forward_z.toml)

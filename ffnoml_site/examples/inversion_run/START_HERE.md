@@ -124,7 +124,7 @@ Before submission, set:
 - `storage_order = "python"` when the atmosphere file was written by NumPy/h5py or C; the supplied template uses this setting.
 - `[grid] dx_m` and `dy_m` to the actual horizontal spacing in metres.
 - `[[lines]]` (each with a `name`): air wavelengths (Å), counts and line lists. The example synthesizes H alpha and Ca II 8542 through FFNO and an LTE Fe 6302 region; only the last needs a Kurucz line list. Each line's `normalization` divides that line's spectra, written and observed, in the `[outputs] intensity_units` unit (`cgs` in the examples); overlapping lines must state the same value.
-- `[[observations]]`: the example writes each line's images with a **96 km spatial blur** (`psf`) to `datasets/<line>/` of the synthesis file, without a data file; `[outputs] views = ["sun"]` keeps the unblurred spectra at its root. Remove the `[[observations]]` (and set `[physics] stokes`) for unblurred spectra only.
+- `[[observations]]`: the example writes each line's images with a **96 km spatial blur** (`psf`) to `datasets/<line>/` of the synthesis file, without a data file; `[outputs] views = ["normal"]` keeps the unblurred spectra at its root. Remove the `[[observations]]` (and set `[physics] stokes`) for unblurred spectra only.
 
 How the run treats the atmosphere (details in the [package README](../../FFNOInversion.jl/README.md#physics-and-numerics)):
 
@@ -199,7 +199,7 @@ For the printed job ID, use `squeue -j JOB_ID` and, after completion,
 `slurm-JOB_ID.err`; GPU details are under `diagnostics/slurm-JOB_ID/`.
 A successful forward run writes:
 
-- `outputs/synthesis.h5`: `intensity` with axes `(time,Stokes,wavelength,y,x)`, `wavelength_m` (air unless `[outputs] wavelength_frame = "vacuum"`; attribute `wavelength_frame`), and provenance. Its root holds the unblurred spectra (`[outputs] views = ["sun"]`), `datasets/<line>/` the blurred images of each `[[observations]]`; both are in `[outputs] intensity_units` (attribute `units`) divided by the line's `normalization` (dataset `normalization`).
+- `outputs/synthesis.h5`: `intensity` with axes `(time,Stokes,wavelength,y,x)`, `wavelength_m` (air unless `[outputs] wavelength_frame = "vacuum"`; attribute `wavelength_frame`), and provenance. Its root holds the unblurred spectra (`[outputs] views = ["normal"]`), `datasets/<line>/` the blurred images of each `[[observations]]`; both are in `[outputs] intensity_units` (attribute `units`) divided by the line's `normalization` (dataset `normalization`).
 - `outputs/forward_atmosphere.h5`: atmospheric fields including `pgas`, `rho`, `ne`, `z` (and `column_mass` when you supplied thermodynamics), and `populations/H` and `populations/CA` (population axes `(level,z,y,x)`). Both files record `execution_mode = "forward"`.
 
 For analytic **LM inversion**, start with [`inversion_lm.toml`](inversion_lm.toml):

@@ -7,7 +7,7 @@ initial_atmosphere_file = "/mn/stornext/d9/data/harshm/data/ffnoml/archive/FFNOM
 time_index = 1
 
 [outputs]
-views = ["sun"]                        # the unblurred spectra at the root of the synthesis file
+views = ["normal"]                        # the unblurred spectra at the root of the synthesis file
 synthesis_file = "outputs/synthesis.h5"
 atmosphere_file = "outputs/forward_atmosphere.h5"
 

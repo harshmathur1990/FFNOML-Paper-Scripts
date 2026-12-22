@@ -7,7 +7,7 @@ initial_atmosphere_file = "inputs/initial_atmosphere_z.h5"
 time_index = 1
 
 [outputs]
-views = ["sun"]                        # the unblurred spectra at the root of the synthesis file
+views = ["normal"]                        # the unblurred spectra at the root of the synthesis file
 # wavelength_frame = "air"    # frame of the written wavelength_m, "air" or "vacuum"; a label only, synthesis is on the vacuum grid
 # per-frequency unit of the written spectra and of an observation file: "si" (J s^-1 m^-2 Hz^-1 sr^-1) or "cgs"
 # (erg s^-1 cm^-2 Hz^-1 sr^-1); each region's normalization then divides them (below: cgs disk-centre continua)
@@ -65,7 +65,7 @@ vz = "vz"
 # Bz = "Bz"
 
 # Other views (FFNOInversion.jl docs: "Views, cameras and spherical geometry"): the root of both output files holds the
-# view from directly above (mu = 1) with [outputs] views = ["sun"]; other views are sampled along rays from the columns,
+# view from directly above (mu = 1) with [outputs] views = ["normal"]; other views are sampled along rays from the columns,
 # into views/<name>/. In [outputs]:
 # views = [{name = "inclined", mu = 0.8, azimuth_deg = 0.0}]   # mu < 1; the tilt's direction, from +x toward +y
 

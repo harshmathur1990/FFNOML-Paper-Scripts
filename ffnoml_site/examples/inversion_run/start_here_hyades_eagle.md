@@ -100,7 +100,7 @@ mode = "ffno"
 
   A line's window must contain the centre of an FFNO line, or the run stops with "no line of the atoms has its centre there".
 - **`[[observations]]`:** each holds one line's blurred images (`psf`, 96 km in the example), written to
-  `datasets/<line>/` of the synthesis file; `[outputs] views = ["sun"]` writes the unblurred spectra at its root. Remove
+  `datasets/<line>/` of the synthesis file; `[outputs] views = ["normal"]` writes the unblurred spectra at its root. Remove
   the `[[observations]]` for unblurred spectra only.
 
 ## 4. Choose the nodes, the GPUs and check the memory
