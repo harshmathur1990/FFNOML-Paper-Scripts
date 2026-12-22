@@ -1,0 +1,87 @@
+# conf.dat
+
+# ===================================================================
+# Master Configuration for GNN Training and Inference
+# This file is the single source of truth for all parameters.
+#   python gnn_train.py [conf.dat] [seed]      ->  <savedir>_seed<seed>/
+# ===================================================================
+
+[system]
+gpu = 0
+seed = 777
+# fraction of the GPU memory the training may use (shared GPU; the training graphs vary in size)
+gpu_memory_fraction = 1.0
+
+[data]
+# the 12 snapshots of the FFNO (zaug) split, built by make_snapshot.py; train on every column of the six training
+# snapshots, pick best.pth on valid_columns columns of each validation snapshot
+root = '/cluster/work/projects/nn2834k/harshm/input/gnn_ffnoml_6x6'
+atom = 'H'
+train_snapshots = ['ch012006_836', 'ch012012_hion_910', 'en024048_hion_465', 'nw012023_915', 'qs006003_sap_689', 'cbh24_s0910']
+valid_snapshots = ['ch012006_849', 'ch012012_hion_984', 'en024048_hion_700', 'nw012023_940', 'qs006003_sap_900', 'cbh24_s0928']
+# the six levels of the model atom: H I (n = 1-5) and H II
+nlev = 6
+# horizontal hop of the graphs: the pixel count closest to 286 km per snapshot (3 px of 95 km as gnn_385, 6 of 47 km,
+# 12 of 23 km); training draws hops of 1 to that many pixels
+hop_km = 286.0
+# node inputs: the six of the FFNO (log T, vx, vy, vz, log n_e, log rho), no pressure and no LTE fractions
+inputs = ['vel', 'temp', 'ne', 'rho']
+
+[dataset]
+# Validation grid (= the deployment grid): 'dense:60' = 60 km steps from the bottom level to 4.5 Mm + 7 coronal levels
+# (vertical_grids.fixed_grid). The training samples draw random two-zone grids (vertical_grids.random_grid)
+grid = 'dense:125'
+# Graph construction: the columns of the (2 x_range_graph + 1) x (2 y_range_graph + 1) stencil within stencil_radius
+# (stencil units), hops of max_stride pixels (1..max_stride drawn per axis in training). Star edges: a node and a node
+# of the central column are linked when their distance |dr| is <= edge_radius_Mm (two central nodes: when their heights
+# differ by <= central_reach_Mm, or adjacent levels); the neighbour columns are not linked to each other
+x_range_graph = 4
+y_range_graph = 4
+stencil_radius = 4.01
+edge_radius_Mm = 1.01
+central_reach_Mm = 1.51
+# validation columns per validation snapshot (drawn once, seed 0)
+valid_columns = 1000
+
+[training]
+lr = 1e-3
+batch_size = 8
+# gradient accumulation (branch ffnoml-t4-accum): 1 = the batch of 8 at once, their recipe
+accum_steps = 1
+# fraction of the training columns drawn (afresh) every epoch: 0.01865 x 389152 = 7257 graphs, as gnn_385 (0.15 x 48384)
+epoch_size_fraction = 0.01865
+n_epochs = 100
+savedir = '/cluster/work/projects/nn2834k/harshm/outputs/gnn_ffnoml_6x6/H/checkpoints/v3_lte'
+# Smoothed loss factor
+smooth = 0.01
+# used only by the single-cube split (held-out corner)
+valid_guard = 16
+# AdamW (weight decay on the weight matrices), linear warmup over warmup_epochs then cosine decay (per batch),
+# gradient clipping, exponential moving average of the weights (validated next to the raw weights)
+weight_decay = 0.01
+warmup_epochs = 1
+grad_clip = 1.0
+ema_decay = 0.9998
+# loss weights: nodes with a Ca II (H I) fraction below relevance_threshold weigh less, never less than coronal_weight
+relevance_threshold = 1e-2
+coronal_weight = 0.1
+
+[model]
+# Input size: vx, vy, vz, log T, log n_e, log rho ([data] inputs)
+node_input_size = 6
+# Edge features: dz, horizontal distance and |dr| [Mm]
+edge_input_size = 3
+global_input_size = 1
+latent_size = 128
+mlp_hidden_size = 64
+mlp_n_hidden_layers = 3
+dropout=0.2
+n_message_passing_steps = 8
+# Output size: the 6 levels of the atom
+output_size = 6
+# outputs = log10(softmax + head_log_offset): the log10 fractions (equal to [normalization] log_offset)
+head_log_offset = 1e-12
+
+[normalization]
+# targets = log10(fractions + log_offset)
+log_offset = 1e-12
