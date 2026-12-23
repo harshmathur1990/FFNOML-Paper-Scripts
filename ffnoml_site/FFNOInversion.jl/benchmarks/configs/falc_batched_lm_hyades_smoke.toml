@@ -5,8 +5,9 @@
 # H and Ca II models: H-alpha and Ca II 8542 jointly (observations_ha_ca8542.h5). Regularized (regularize = 0.1, all terms). 10 STiC nodes (-8 ... 0, 1.5) for T, vx, vy, vz, vturb. Horizontally homogeneous: one control column (control_nx = control_ny = 5). stic10_reg01_haca_precond: start start_cool.h5.
 mode = "inversion"
 
+geometry = "cartesian"                 # flat views at mu = 1, the columns the pixels
+
 [inputs]
-observation_file = "/mn/stornext/d9/data/harshm/data/ffnoml/models/zaug/ffnoinversion/falc_halpha_inv/inputs/observations_ha_ca8542.h5"
 initial_atmosphere_file = "/mn/stornext/d9/data/harshm/data/ffnoml/models/zaug/ffnoinversion/falc_halpha_inv/inputs/start_cool.h5"
 time_index = 1
 
@@ -43,44 +44,31 @@ dx_m = 48000.0
 dy_m = 48000.0
 
 # 6561.30 ... 6564.30 Å air: the reference core 6562.80 Å +- 1.5 Å. Must equal build_inputs.py.
-[[regions]]
+[[lines]]
+name = "halpha"
 start_angstrom = 6561.30
 step_angstrom = 0.03
 count = 101
 normalization = 4.323060e-05
-psf_type = "none"
 
-[[regions.sources]]
+[[lines.sources]]
 mode = "ffno"
 
 # Ca II 8542 (joint with H-alpha): 8540.10 ... 8544.10 Å air, RH's core 8542.09 Å +- 2 Å, as inversion_template_ca.toml
-[[regions]]
+[[lines]]
+name = "ca8542"
 start_angstrom = 8540.10
 step_angstrom = 0.04
 count = 101
 normalization = 3.0e-05
-psf_type = "none"
 
-[[regions.sources]]
+[[lines.sources]]
 mode = "ffno"
 
 [physics]
 redistribution = "non_prd"
 # RH's atoms were edited to put the cores at the air references (6562.80 Å)
 line_center = "reference"
-
-[observation]
-stokes = ["I"]
-
-[observation.datasets]
-intensity = "intensity"
-sigma = "sigma"
-wavelength_weights = "wavelength_weights"
-spatial_weights = "spatial_weights"
-
-[observation.gaussian_psf]
-spatial_fwhm_x_m = 0.0
-spatial_fwhm_y_m = 0.0
 
 [regularization]
 horizontal_order = 1
@@ -121,7 +109,7 @@ upper = 150000.0
 scale = 1000.0
 
 [[inversion.controls]]
-variable = "vx"
+variable = "vx_sky"
 log_tau_nodes = [-8.0, -7.0, -6.0, -5.0, -4.0, -3.0, -2.0, -1.0, 0.0, 1.5]
 control_nx = 5
 control_ny = 5
@@ -130,7 +118,7 @@ upper = 30000.0
 scale = 1000.0
 
 [[inversion.controls]]
-variable = "vy"
+variable = "vy_sky"
 log_tau_nodes = [-8.0, -7.0, -6.0, -5.0, -4.0, -3.0, -2.0, -1.0, 0.0, 1.5]
 control_nx = 5
 control_ny = 5
@@ -139,7 +127,7 @@ upper = 30000.0
 scale = 1000.0
 
 [[inversion.controls]]
-variable = "vz"
+variable = "vlos"
 log_tau_nodes = [-8.0, -7.0, -6.0, -5.0, -4.0, -3.0, -2.0, -1.0, 0.0, 1.5]
 control_nx = 5
 control_ny = 5
@@ -182,3 +170,33 @@ gpu_diagnostics_directory = ""
 [population.mesh]
 refinement = "fixed"
 interpolation = "cubic"
+
+[frame]
+reference = "sun"                      # vlos, vx_sky, vy_sky are the vertical and the box's x and y velocities
+
+# observations_ha_ca8542.h5 split into one group per line (split_observations.jl)
+[[observations]]
+name = "halpha"
+file = "/mn/stornext/d9/data/harshm/data/ffnoml/models/zaug/ffnoinversion/falc_halpha_inv/inputs/observations_ha_ca8542_lines.h5"
+group = "halpha"
+storage_order = "julia"
+line = "halpha"
+view = {mu = 1.0, pixel_m = 48000.0}
+continuum = 1.0                         # the file holds intensity in units of the line's normalization
+spectral_response = "none"
+psf = "none"
+mask = "mask"                           # the old wavelength and spatial weights
+weight = 2525                        # its weighted samples: every sample counts as in the old run
+
+[[observations]]
+name = "ca8542"
+file = "/mn/stornext/d9/data/harshm/data/ffnoml/models/zaug/ffnoinversion/falc_halpha_inv/inputs/observations_ha_ca8542_lines.h5"
+group = "ca8542"
+storage_order = "julia"
+line = "ca8542"
+view = {mu = 1.0, pixel_m = 48000.0}
+continuum = 1.0                         # the file holds intensity in units of the line's normalization
+spectral_response = "none"
+psf = "none"
+mask = "mask"                           # the old wavelength and spatial weights
+weight = 2525                        # its weighted samples: every sample counts as in the old run

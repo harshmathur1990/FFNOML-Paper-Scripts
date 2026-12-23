@@ -141,7 +141,7 @@ A successful run writes:
 
 ## Switch to inversion
 
-1. Supply `inputs/observations.h5` with spectra, uncertainties and weights matching the selected regions, units and normalizations. Use a fresh output/checkpoint location.
+1. Supply `inputs/observations_lines.h5` (one group per line; see README.md) with spectra, uncertainties and masks matching the selected lines, units and normalizations. Use a fresh output/checkpoint location.
 2. For analytic LM, use the copied **`inversion_lm.toml`**: LTE column HSE on log tau, a fixed cubic population mesh, Hα/Ca II regions and ten nodes each in T, vx, vy, vz and vturb. Edit the data paths, region sampling, grid spacing, bounds and control-map sizes for your data. The default 8 × 8 maps have 3,200 controls; 252 × 252 maps have 3,175,200.
 3. Replace `forward.toml` by `inversion_lm.toml` in the run command above; retain `[parallel] enabled = false` for a direct single-process launch. The same model factory and batched launcher support derivatives. Use `method = "lbfgs"` for L-BFGS; its line-search and preconditioner options are separate from LM's CG and damping options.
 4. Confirm the EOS table metadata is LTE, load the compiler environment, and set `CXX=g++` for the native derivative library built on the executing CPU. Analytic LM currently excludes production Kurucz LTE opacity kernels and adaptive meshes. Krylov additionally excludes native-z and MHS equilibrium tangents; do not switch `inversion_z.toml` to Krylov LM.

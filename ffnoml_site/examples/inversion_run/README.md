@@ -11,7 +11,10 @@ a template; the scientific inputs must be symlinked from permanent storage.
 Required links:
 
 - `inputs/initial_atmosphere.h5`
-- `inputs/observations.h5`
+- `inputs/observations_lines.h5`: the observations, one HDF5 group per line (`halpha`, `ca8542`, `fe6302`) with
+  `intensity` and `sigma` (Stokes, wavelength, y, x as HDF5.jl writes them) in units of the line's normalization,
+  `wavelength_m` (air) and `mask`. An observation file of the old form (regions one after the other, wavelength and spatial
+  weights) converts with `ffnoml_site/tools/split_observations.jl`.
 - `inputs/kurucz_6302.list` (for the LTE Fe 6302 region)
 - `inputs/atoms/atom.h6_tiago2.yaml` and `atom.ca2.yaml`
 - `inputs/pf_Kurucz.input`
@@ -35,7 +38,7 @@ mkdir -p "$run"
 cp -R "$repo/examples/inversion_run/." "$run/"
 
 ln -s /permanent/inputs/initial_atmosphere.h5 "$run/inputs/initial_atmosphere.h5"
-ln -s /permanent/inputs/observations.h5 "$run/inputs/observations.h5"
+ln -s /permanent/inputs/observations_lines.h5 "$run/inputs/observations_lines.h5"
 ln -s "$repo/inputs/atoms/atom.h6_tiago2.yaml" "$run/inputs/atoms/atom.h6_tiago2.yaml"
 ln -s "$repo/inputs/atoms/atom.ca2.yaml" "$run/inputs/atoms/atom.ca2.yaml"
 ln -s "$repo/scripts/pf_Kurucz.input" "$run/inputs/pf_Kurucz.input"
@@ -80,7 +83,7 @@ FFNO_INVERSION_CONFIG="$run/forward.toml" \
 ```
 
 This needs the atmosphere and model/physics assets listed above, but no
-`inputs/observations.h5`. It returns `outputs/synthesis.h5` and
+`inputs/observations_lines.h5`. It returns `outputs/synthesis.h5` and
 `outputs/forward_atmosphere.h5`. Alternatively set `max_iterations = 0` in an
 inversion configuration; nodes and observations will be ignored. This is still
 the equilibrium (HSEMHS, or a given atmosphere) followed by FFNO populations and synthesis,

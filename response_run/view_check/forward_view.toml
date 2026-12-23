@@ -1,5 +1,7 @@
 mode = "forward"
 
+geometry = "cartesian"                 # a flat view; its observation is the reference, so the columns run along its line of sight
+
 [inputs]
 initial_atmosphere_file = "/mn/stornext/d9/data/harshm/data/ffnoml/archive/FFNOML/response_run/view_check/slanted_mu08_az180_s4.h5"
 time_index = 1
@@ -24,12 +26,6 @@ vz = "vz"
 # By = "By"
 # Bz = "Bz"
 
-
-[view]
-mu = 0.8
-azimuth_deg = 180.0
-geometry = "inclined"
-
 [equilibrium]
 # HSEMHS reconstructs Pgas, rho, ne and the derived coordinate (height here) in process. The mode follows from
 # atmosphere.vertical_coordinate and model:
@@ -51,14 +47,14 @@ align = "ptot"               # "ptot": P + B^2/2mu0 equal at one height (B = 0 i
 dx_m = 190476.0
 dy_m = 190476.0
 
-[[regions]]
+[[lines]]
+name = "halpha"
 start_angstrom = 6561.92
 step_angstrom = 0.020
 count = 88
 normalization = 4.323060e-05
-psf_type = "none"
 
-[[regions.sources]]
+[[lines.sources]]
 mode = "ffno"
 species = "H"
 line = "halpha"
@@ -80,13 +76,6 @@ nabla = 0.13                 # d ln T / d ln P of the deep extension (near-adiab
 [physics]
 redistribution = "non_prd"
 
-[observation]
-stokes = ["I"]
-
-[observation.gaussian_psf]
-spatial_fwhm_x_m = 0.0
-spatial_fwhm_y_m = 0.0
-
 [parallel]
 enabled = true
 decomposition = "x_slabs"
@@ -95,3 +84,13 @@ gpu_connect_timeout_seconds = 180.0
 gpu_status_timeout_seconds = 300.0
 gpu_diagnostic_interval_seconds = 30.0
 gpu_diagnostics_directory = ""
+
+# the view of the old [view] table: the columns of the slanted input run along it, and its spectra are written
+[[observations]]
+name = "slanted"
+line = "halpha"
+view = {mu = 0.8, azimuth_deg = 180.0, pixel_m = 190476.0}   # the pixel across the tilt; [grid] keeps the columns' spacing
+wavelength_angstrom = [6561.92, 6561.94, 6561.96, 6561.98, 6562.0, 6562.02, 6562.04, 6562.06, 6562.08, 6562.1, 6562.12, 6562.14, 6562.16, 6562.18, 6562.2, 6562.22, 6562.24, 6562.26, 6562.28, 6562.3, 6562.32, 6562.34, 6562.36, 6562.38, 6562.4, 6562.42, 6562.44, 6562.46, 6562.48, 6562.5, 6562.52, 6562.54, 6562.56, 6562.58, 6562.6, 6562.62, 6562.64, 6562.66, 6562.68, 6562.7, 6562.72, 6562.74, 6562.76, 6562.78, 6562.8, 6562.82, 6562.84, 6562.86, 6562.88, 6562.9, 6562.92, 6562.94, 6562.96, 6562.98, 6563.0, 6563.02, 6563.04, 6563.06, 6563.08, 6563.1, 6563.12, 6563.14, 6563.16, 6563.18, 6563.2, 6563.22, 6563.24, 6563.26, 6563.28, 6563.3, 6563.32, 6563.34, 6563.36, 6563.38, 6563.4, 6563.42, 6563.44, 6563.46, 6563.48, 6563.5, 6563.52, 6563.54, 6563.56, 6563.58, 6563.6, 6563.62, 6563.64, 6563.66]
+stokes = ["I"]
+spectral_response = "none"
+psf = "none"

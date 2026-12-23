@@ -24,12 +24,6 @@ vz = "vz"
 # By = "By"
 # Bz = "Bz"
 
-
-[view]
-mu = 1.0
-azimuth_deg = 180.0
-geometry = "inclined"
-
 [equilibrium]
 # HSEMHS reconstructs Pgas, rho, ne and the derived coordinate (height here) in process. The mode follows from
 # atmosphere.vertical_coordinate and model:
@@ -51,14 +45,14 @@ align = "ptot"               # "ptot": P + B^2/2mu0 equal at one height (B = 0 i
 dx_m = 190476.0
 dy_m = 190476.0
 
-[[regions]]
+[[lines]]
+name = "halpha"
 start_angstrom = 6561.92
 step_angstrom = 0.020
 count = 88
 normalization = 4.323060e-05
-psf_type = "none"
 
-[[regions.sources]]
+[[lines.sources]]
 mode = "ffno"
 species = "H"
 line = "halpha"
@@ -78,14 +72,8 @@ max_spacing_m = 1.0e5
 nabla = 0.13                 # d ln T / d ln P of the deep extension (near-adiabatic convection zone)
 
 [physics]
-redistribution = "non_prd"
-
-[observation]
 stokes = ["I"]
-
-[observation.gaussian_psf]
-spatial_fwhm_x_m = 0.0
-spatial_fwhm_y_m = 0.0
+redistribution = "non_prd"
 
 [parallel]
 enabled = true
